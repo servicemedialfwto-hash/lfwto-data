@@ -13,7 +13,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const DOC_ID = "1NtCC56MEcglPr95LtM9__wHwDQM_mBxl";
 const PDF_URL = `https://docs.google.com/document/d/${DOC_ID}/export?format=pdf`;
 
-const OUT_DIR = path.join(ROOT, "public", "arbitrage");
+const OUT_DIR = path.join(ROOT, "public", "data", "arbitrage");
 const PAGES_DIR = path.join(OUT_DIR, "pages");
 const PDF_PATH = path.join(ROOT, "cache", "arbitrage.pdf");
 

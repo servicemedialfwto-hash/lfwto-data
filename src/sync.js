@@ -24,7 +24,7 @@ const BUNDLE_PATH = path.join(OUTPUT_DIR, "bundle.json");
 const META_PATH = path.join(OUTPUT_DIR, "meta.json");
 const CACHE_DIR = path.join(ROOT, "cache");
 const ARTICLE_CACHE_PATH = path.join(CACHE_DIR, "articles.json");
-const ARTICLES_DIR = path.join(ROOT, "public", "articles");
+const ARTICLES_DIR = path.join(ROOT, "public", "data", "articles");
 
 async function readPreviousBundle() {
   try {

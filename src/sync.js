@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { syncArbitrage } from "./lib/arbitrage.js";
 import { fetchArticleDetail, fetchArticleList } from "./lib/articles.js";
 import { mapLimit } from "./lib/http.js";
 import { discoverSeason, fetchDivisions, fetchMatches, fetchRanking } from "./lib/site.js";
@@ -174,6 +175,14 @@ async function main() {
     hasDetail: Boolean(articleCache[article.id]),
   }));
 
+  let arbitrage = null;
+  try {
+    arbitrage = await syncArbitrage();
+    console.log(`Arbitrage: ${arbitrage.pageCount} pages`);
+  } catch (error) {
+    console.warn(`Arbitrage indisponible: ${error.message}`);
+  }
+
   const bundle = {
     schemaVersion: 1,
     generatedAt: new Date().toISOString(),
@@ -214,6 +223,7 @@ async function main() {
     youtubeLive: Boolean(youtube?.live),
     articles: articleIndex.length,
     articleDetails: Object.keys(articleCache).length,
+    arbitragePages: arbitrage?.pageCount ?? 0,
     failedDivisions: failedDivisions.map((entry) => entry.division.name),
     staleDivisions: collected.filter((entry) => entry.stale).map((entry) => entry.division.name),
     warnings,

@@ -26,6 +26,9 @@ jobs:
         with:
           node-version: 20
 
+      - name: Install PDF renderer
+        run: sudo apt-get update && sudo apt-get install -y poppler-utils
+
       - name: Collect official data
         run: node src/sync.js
 

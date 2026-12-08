@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { syncArbitrage } from "./lib/arbitrage.js";
 import { fetchArticleDetail, fetchArticleList } from "./lib/articles.js";
 import { mapLimit } from "./lib/http.js";
+import { sendNotifications } from "./lib/notifications.js";
 import { discoverSeason, fetchDivisions, fetchMatches, fetchRanking } from "./lib/site.js";
 import { fetchYoutube } from "./lib/youtube.js";
 import {
@@ -240,6 +241,12 @@ async function main() {
       `${Object.keys(rankings).length} classements, ${warnings.length} avertissements.`,
   );
   console.log(`Taille: ${(Buffer.byteLength(serialized) / 1024 / 1024).toFixed(2)} Mo — ${meta.durationMs} ms`);
+
+  try {
+    await sendNotifications(bundle);
+  } catch (error) {
+    console.warn(`Notifications indisponibles: ${error.message}`);
+  }
 }
 
 main().catch((error) => {

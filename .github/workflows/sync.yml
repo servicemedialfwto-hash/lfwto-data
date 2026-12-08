@@ -31,15 +31,17 @@ jobs:
 
       - name: Collect official data
         run: node src/sync.js
+        env:
+          FCM_SERVICE_ACCOUNT: ${{ secrets.FCM_SERVICE_ACCOUNT }}
 
       - name: Persist article cache
         run: |
           if [ -f cache/articles.json ]; then
             git config user.name "LFWTO Bot"
             git config user.email "servicemedialfwto@gmail.com"
-            git add cache/articles.json
+            git add cache/articles.json cache/notifications.json
             if ! git diff --cached --quiet; then
-              git commit -m "Update article cache"
+              git commit -m "Update sync cache"
               git push
             fi
           fi

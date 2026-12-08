@@ -3,6 +3,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { fetchArticleDetail, fetchArticleList } from "./lib/articles.js";
 import { mapLimit } from "./lib/http.js";
 import { discoverSeason, fetchDivisions, fetchMatches, fetchRanking } from "./lib/site.js";
 import { fetchYoutube } from "./lib/youtube.js";
@@ -19,12 +20,23 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUTPUT_DIR = path.join(ROOT, "public", "data");
 const BUNDLE_PATH = path.join(OUTPUT_DIR, "bundle.json");
 const META_PATH = path.join(OUTPUT_DIR, "meta.json");
+const CACHE_DIR = path.join(ROOT, "cache");
+const ARTICLE_CACHE_PATH = path.join(CACHE_DIR, "articles.json");
+const ARTICLES_DIR = path.join(ROOT, "public", "articles");
 
 async function readPreviousBundle() {
   try {
     return JSON.parse(await fs.readFile(BUNDLE_PATH, "utf8"));
   } catch {
     return null;
+  }
+}
+
+async function readArticleCache() {
+  try {
+    return JSON.parse(await fs.readFile(ARTICLE_CACHE_PATH, "utf8"));
+  } catch {
+    return {};
   }
 }
 
@@ -117,6 +129,51 @@ async function main() {
     console.warn(`YouTube indisponible: ${error.message}`);
   }
 
+  let articles = previous?.articles ?? [];
+  let articleCache = await readArticleCache();
+
+  try {
+    const list = await fetchArticleList();
+    const missing = list.filter((article) => !articleCache[article.id]);
+    console.log(`Articles: ${list.length} publics, ${missing.length} fiches a telecharger`);
+
+    const fetched = await mapLimit(missing, 4, async (article) => {
+      try {
+        return await fetchArticleDetail(article.id);
+      } catch (error) {
+        console.warn(`Article ${article.id} indisponible: ${error.message}`);
+        return null;
+      }
+    });
+
+    for (const detail of fetched) {
+      if (detail) articleCache[detail.id] = detail;
+    }
+
+    articles = list;
+    await fs.mkdir(CACHE_DIR, { recursive: true });
+    await fs.writeFile(ARTICLE_CACHE_PATH, JSON.stringify(articleCache));
+    console.log(`Cache articles: ${Object.keys(articleCache).length} fiches`);
+  } catch (error) {
+    console.warn(`Actualites indisponibles: ${error.message} — conservation des precedentes`);
+  }
+
+  await fs.mkdir(ARTICLES_DIR, { recursive: true });
+  for (const article of articles) {
+    const detail = articleCache[article.id];
+    if (detail) {
+      await fs.writeFile(
+        path.join(ARTICLES_DIR, `${article.id}.json`),
+        JSON.stringify(detail),
+      );
+    }
+  }
+
+  const articleIndex = articles.map((article) => ({
+    ...article,
+    hasDetail: Boolean(articleCache[article.id]),
+  }));
+
   const bundle = {
     schemaVersion: 1,
     generatedAt: new Date().toISOString(),
@@ -125,6 +182,7 @@ async function main() {
     matches,
     rankings,
     youtube,
+    articles: articleIndex,
   };
 
   const { errors, warnings } = validateBundle(bundle);
@@ -154,6 +212,8 @@ async function main() {
     rankings: Object.keys(rankings).length,
     youtubeVideos: youtube?.videos?.length ?? 0,
     youtubeLive: Boolean(youtube?.live),
+    articles: articleIndex.length,
+    articleDetails: Object.keys(articleCache).length,
     failedDivisions: failedDivisions.map((entry) => entry.division.name),
     staleDivisions: collected.filter((entry) => entry.stale).map((entry) => entry.division.name),
     warnings,

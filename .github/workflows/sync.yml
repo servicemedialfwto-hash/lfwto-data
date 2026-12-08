@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -28,6 +28,18 @@ jobs:
 
       - name: Collect official data
         run: node src/sync.js
+
+      - name: Persist article cache
+        run: |
+          if [ -f cache/articles.json ]; then
+            git config user.name "LFWTO Bot"
+            git config user.email "servicemedialfwto@gmail.com"
+            git add cache/articles.json
+            if ! git diff --cached --quiet; then
+              git commit -m "Update article cache"
+              git push
+            fi
+          fi
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

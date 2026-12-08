@@ -1,0 +1,178 @@
+import { createHash } from "node:crypto";
+import fs from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+import { mapLimit } from "./lib/http.js";
+import { discoverSeason, fetchDivisions, fetchMatches, fetchRanking } from "./lib/site.js";
+import { fetchYoutube } from "./lib/youtube.js";
+import {
+  buildRounds,
+  categoryOf,
+  groupNumberOf,
+  normalizeMatch,
+  normalizeRanking,
+} from "./lib/normalize.js";
+import { validateBundle } from "./lib/validate.js";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const OUTPUT_DIR = path.join(ROOT, "public", "data");
+const BUNDLE_PATH = path.join(OUTPUT_DIR, "bundle.json");
+const META_PATH = path.join(OUTPUT_DIR, "meta.json");
+
+async function readPreviousBundle() {
+  try {
+    return JSON.parse(await fs.readFile(BUNDLE_PATH, "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+async function main() {
+  const startedAt = Date.now();
+  const previous = await readPreviousBundle();
+
+  console.log("Recuperation de la saison...");
+  let season;
+  try {
+    season = await discoverSeason();
+  } catch (error) {
+    if (!previous?.season?.id) throw error;
+    console.warn(`Saison indisponible, conservation de ${previous.season.label}: ${error.message}`);
+    season = previous.season;
+  }
+
+  console.log(`Saison ${season.label}. Recuperation des competitions...`);
+  let groups;
+  try {
+    groups = await fetchDivisions(season.id);
+  } catch (error) {
+    if (!previous?.divisions?.length) throw error;
+    console.warn(`Divisions indisponibles, conservation de la structure precedente: ${error.message}`);
+    groups = previous.divisions.map((division) => ({ id: division.id, name: division.name }));
+  }
+
+  const divisions = groups.map((group) => ({
+    id: group.id,
+    name: group.name,
+    category: categoryOf(group.name),
+    groupNumber: groupNumberOf(group.name),
+  }));
+
+  console.log(`Saison ${season.label} (${season.id}) — ${divisions.length} divisions`);
+
+  const collected = await mapLimit(divisions, 4, async (division) => {
+    try {
+      const [matches, ranking] = await Promise.all([
+        fetchMatches(season.id, division.id),
+        fetchRanking(season.id, division.id),
+      ]);
+
+      return {
+        division,
+        matches: matches.map((match) => normalizeMatch(match, division)),
+        ranking: normalizeRanking(ranking, division),
+        error: null,
+        stale: false,
+      };
+    } catch (error) {
+      const fallbackMatches = previous?.matches?.filter((match) => match.divisionId === division.id) ?? [];
+      const fallbackRanking = previous?.rankings?.[division.id] ?? null;
+      const hasFallback = fallbackMatches.length > 0 || fallbackRanking !== null;
+
+      console.error(
+        `[${division.name}] ${error.message}${hasFallback ? " — conservation des donnees precedentes" : ""}`,
+      );
+
+      return {
+        division,
+        matches: fallbackMatches,
+        ranking: fallbackRanking,
+        error: error.message,
+        stale: hasFallback,
+      };
+    }
+  });
+
+  for (const entry of collected) {
+    entry.division.rounds = buildRounds(entry.matches, entry.ranking?.rounds ?? []);
+  }
+
+  const failedDivisions = collected.filter((entry) => entry.error);
+  const matches = collected.flatMap((entry) => entry.matches);
+  const rankings = Object.fromEntries(
+    collected
+      .filter((entry) => entry.ranking)
+      .map((entry) => [entry.division.id, entry.ranking]),
+  );
+
+  let youtube = previous?.youtube ?? null;
+  try {
+    youtube = await fetchYoutube();
+    console.log(
+      `YouTube: ${youtube.videos.length} videos` +
+        (youtube.live ? ` — direct en cours: ${youtube.live.title}` : ""),
+    );
+  } catch (error) {
+    console.warn(`YouTube indisponible: ${error.message}`);
+  }
+
+  const bundle = {
+    schemaVersion: 1,
+    generatedAt: new Date().toISOString(),
+    season,
+    divisions,
+    matches,
+    rankings,
+    youtube,
+  };
+
+  const { errors, warnings } = validateBundle(bundle);
+
+  for (const warning of warnings) console.warn(`ATTENTION: ${warning}`);
+  for (const error of errors) console.error(`ERREUR: ${error}`);
+
+  if (errors.length > 0) {
+    if (previous) {
+      console.error("Bundle invalide: conservation du bundle precedent.");
+    }
+    process.exitCode = 1;
+    return;
+  }
+
+  const serialized = JSON.stringify(bundle);
+  const hash = createHash("sha256").update(serialized).digest("hex");
+  const meta = {
+    schemaVersion: bundle.schemaVersion,
+    generatedAt: bundle.generatedAt,
+    season: bundle.season,
+    divisions: divisions.length,
+    matches: matches.length,
+    playedMatches: matches.filter((match) => match.status === "FINISHED").length,
+    upcomingMatches: matches.filter((match) => match.status === "UPCOMING").length,
+    liveMatches: matches.filter((match) => match.status === "LIVE").length,
+    rankings: Object.keys(rankings).length,
+    youtubeVideos: youtube?.videos?.length ?? 0,
+    youtubeLive: Boolean(youtube?.live),
+    failedDivisions: failedDivisions.map((entry) => entry.division.name),
+    staleDivisions: collected.filter((entry) => entry.stale).map((entry) => entry.division.name),
+    warnings,
+    hash,
+    durationMs: Date.now() - startedAt,
+  };
+
+  await fs.mkdir(OUTPUT_DIR, { recursive: true });
+  await fs.writeFile(BUNDLE_PATH, serialized, "utf8");
+  await fs.writeFile(META_PATH, `${JSON.stringify(meta, null, 2)}\n`, "utf8");
+
+  console.log(
+    `Bundle ecrit: ${matches.length} matchs, ${meta.playedMatches} joues, ` +
+      `${Object.keys(rankings).length} classements, ${warnings.length} avertissements.`,
+  );
+  console.log(`Taille: ${(Buffer.byteLength(serialized) / 1024 / 1024).toFixed(2)} Mo — ${meta.durationMs} ms`);
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});

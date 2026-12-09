@@ -65,6 +65,21 @@ function stripTags(value) {
   );
 }
 
+function imageFrom(block) {
+  const tags = block.match(/<img\b[^>]*>/gi) ?? [];
+
+  for (const tag of tags) {
+    if (/class="[^"]*(?:article-main-image|article-main-image-compact|card-img-top)/i.test(tag)) {
+      const source =
+        tag.match(/\bsrc="([^"]+)"/i)?.[1] ??
+        tag.match(/\bdata-src="([^"]+)"/i)?.[1];
+      if (source) return source;
+    }
+  }
+
+  return null;
+}
+
 export function parseArticleList(html) {
   const blocks = [
     ...html.split('<div class="recent-article">').slice(1),
@@ -79,11 +94,7 @@ export function parseArticleList(html) {
     const title =
       block.match(/class="article-info-name"[^>]*>\s*([\s\S]*?)<\/div>/)?.[1] ??
       block.match(/class="card-title"[^>]*>([\s\S]*?)<\/h5>/)?.[1];
-    const image =
-      block.match(
-        /class="article-main-image(?:-compact)?"[^>]*src="([^"]+)"/,
-      )?.[1] ??
-      block.match(/class="card-img-top"[^>]*src="([^"]+)"/)?.[1];
+    const image = imageFrom(block);
     const date = block.match(/<span>(\d{4}-\d{2}-\d{2})<\/span>/)?.[1];
     const categoryRaw = block.match(
       /class="article-category"[\s\S]*?<span>([^<]*)<\/span>/,
@@ -193,7 +204,21 @@ export async function fetchArticleList({ maxPages = 10 } = {}) {
   }
 
   const byId = new Map();
-  for (const article of all) byId.set(article.id, article);
+  for (const article of all) {
+    const existing = byId.get(article.id);
+    if (!existing) {
+      byId.set(article.id, article);
+      continue;
+    }
+
+    byId.set(article.id, {
+      ...existing,
+      ...article,
+      image: article.image ?? existing.image,
+      date: article.date ?? existing.date,
+      category: article.category ?? existing.category,
+    });
+  }
 
   return [...byId.values()].sort((left, right) =>
     String(right.date ?? "").localeCompare(String(left.date ?? "")),

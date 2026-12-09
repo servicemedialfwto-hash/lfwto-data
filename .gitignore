@@ -3,3 +3,5 @@ public/
 cache/*.tmp
 *.log
 .DS_Store
+cache/docs/
+cache/*.pdf

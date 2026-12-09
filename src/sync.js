@@ -3,10 +3,12 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { syncArbitrage } from "./lib/arbitrage.js";
 import { fetchArticleDetail, fetchArticleList } from "./lib/articles.js";
+import { syncGoogleDocs } from "./lib/google-docs.js";
 import { mapLimit } from "./lib/http.js";
 import { sendNotifications } from "./lib/notifications.js";
+import { fetchOfficialDocuments } from "./lib/official-documents.js";
+import { fetchDesignations } from "./lib/referees.js";
 import { discoverSeason, fetchDivisions, fetchMatches, fetchRanking } from "./lib/site.js";
 import { fetchYoutube } from "./lib/youtube.js";
 import {
@@ -176,12 +178,33 @@ async function main() {
     hasDetail: Boolean(articleCache[article.id]),
   }));
 
-  let arbitrage = null;
+  let googleDocs = {};
   try {
-    arbitrage = await syncArbitrage();
-    console.log(`Arbitrage: ${arbitrage.pageCount} pages`);
+    googleDocs = await syncGoogleDocs();
   } catch (error) {
-    console.warn(`Arbitrage indisponible: ${error.message}`);
+    console.warn(`Documents Google indisponibles: ${error.message}`);
+  }
+
+  let documents = previous?.documents ?? { bulletins: [], discipline: [] };
+  try {
+    documents = await fetchOfficialDocuments(season.id);
+    console.log(
+      `Documents officiels: ${documents.bulletins.length} bulletins, ` +
+        `${documents.discipline.length} discipline`,
+    );
+  } catch (error) {
+    console.warn(`Documents officiels indisponibles: ${error.message}`);
+  }
+
+  let designations = previous?.designations ?? [];
+  try {
+    designations = await fetchDesignations(season.id, divisions);
+    const filled = designations.filter((entry) =>
+      entry.matches.some((match) => match.officials.length > 0),
+    ).length;
+    console.log(`Designations: ${filled}/${designations.length} categories renseignees`);
+  } catch (error) {
+    console.warn(`Designations indisponibles: ${error.message}`);
   }
 
   const bundle = {
@@ -193,6 +216,8 @@ async function main() {
     rankings,
     youtube,
     articles: articleIndex,
+    documents,
+    designations,
   };
 
   const { errors, warnings } = validateBundle(bundle);
@@ -224,7 +249,14 @@ async function main() {
     youtubeLive: Boolean(youtube?.live),
     articles: articleIndex.length,
     articleDetails: Object.keys(articleCache).length,
-    arbitragePages: arbitrage?.pageCount ?? 0,
+    arbitragePages: googleDocs.arbitrage?.pageCount ?? 0,
+    dtwPages: googleDocs.dtw?.pageCount ?? 0,
+    amendesPages: googleDocs.amendes?.pageCount ?? 0,
+    bulletins: documents.bulletins.length,
+    disciplineDocuments: documents.discipline.length,
+    designations: designations.filter((entry) =>
+      entry.matches.some((match) => match.officials.length > 0),
+    ).length,
     failedDivisions: failedDivisions.map((entry) => entry.division.name),
     staleDivisions: collected.filter((entry) => entry.stale).map((entry) => entry.division.name),
     warnings,

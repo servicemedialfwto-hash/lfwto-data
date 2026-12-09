@@ -1,6 +1,15 @@
+import fs from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
 import { fetchText } from "./http.js";
 
 export const YOUTUBE_CHANNEL_ID = "UC4wuKu9N3c_Acf3K41hv9Ig";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const STATUS_CACHE = path.join(ROOT, "cache", "youtube-status.json");
+const BROWSER_UA =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
 
 function decodeEntities(value) {
   return value
@@ -25,7 +34,7 @@ export async function fetchYoutube() {
 
   const entries = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map((match) => match[1]);
 
-  const videos = entries
+  const parsed = entries
     .map((entry) => {
       const id = tag(entry, "yt:videoId");
       const title = tag(entry, "title");
@@ -44,12 +53,57 @@ export async function fetchYoutube() {
     })
     .filter(Boolean);
 
+  const live = await fetchLive();
+  const playable = await filterPlayable(parsed);
+
   return {
     channelId: YOUTUBE_CHANNEL_ID,
     channelUrl: `https://www.youtube.com/channel/${YOUTUBE_CHANNEL_ID}`,
-    live: await fetchLive(),
-    videos,
+    live,
+    videos: playable.filter((video) => video.id !== live?.videoId),
   };
+}
+
+async function filterPlayable(videos) {
+  let cache = {};
+
+  try {
+    cache = JSON.parse(await fs.readFile(STATUS_CACHE, "utf8"));
+  } catch {
+    // premier passage
+  }
+
+  let changed = false;
+
+  for (const video of videos) {
+    if (cache[video.id]) continue;
+
+    try {
+      cache[video.id] = await checkPlayability(video.id);
+      changed = true;
+    } catch {
+      // verification impossible: on garde la video
+    }
+  }
+
+  if (changed) {
+    await fs.mkdir(path.dirname(STATUS_CACHE), { recursive: true });
+    await fs.writeFile(STATUS_CACHE, JSON.stringify(cache));
+  }
+
+  return videos.filter((video) => cache[video.id] !== "unplayable");
+}
+
+async function checkPlayability(videoId) {
+  const html = await fetchText(`https://www.youtube.com/watch?v=${videoId}`, {
+    timeout: 60_000,
+    tries: 2,
+    userAgent: BROWSER_UA,
+  });
+
+  const status = html.match(/"playabilityStatus":\{"status":"([^"]+)"/)?.[1];
+  if (!status) return "unknown";
+  return status === "OK" ? "ok" : "unplayable";
 }
 
 async function fetchLive() {

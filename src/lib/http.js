@@ -1,7 +1,10 @@
 const USER_AGENT = "Mozilla/5.0 (compatible; LFWTO-App/1.0; +https://www.lfwto.dz)";
 const DEFAULT_TIMEOUT = 45_000;
 
-export async function fetchText(url, { tries = 3, timeout = DEFAULT_TIMEOUT } = {}) {
+export async function fetchText(
+  url,
+  { tries = 3, timeout = DEFAULT_TIMEOUT, userAgent = USER_AGENT } = {},
+) {
   let lastError;
 
   for (let attempt = 1; attempt <= tries; attempt += 1) {
@@ -11,7 +14,7 @@ export async function fetchText(url, { tries = 3, timeout = DEFAULT_TIMEOUT } = 
     try {
       const response = await fetch(url, {
         headers: {
-          "user-agent": USER_AGENT,
+          "user-agent": userAgent,
           "accept-language": "fr-FR,fr;q=0.9",
         },
         signal: controller.signal,

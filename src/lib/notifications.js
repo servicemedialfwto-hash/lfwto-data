@@ -63,22 +63,6 @@ export async function sendNotifications(bundle) {
   console.log(`FCM: ${sent} notification(s) envoyee(s), ${pending.length - sent} en attente`);
 }
 
-export async function sendAdminNotification(title, body, id) {
-  const raw = process.env.FCM_SERVICE_ACCOUNT;
-  if (!raw) throw new Error("FCM_SERVICE_ACCOUNT absent");
-
-  const serviceAccount = JSON.parse(raw);
-  const token = await getAccessToken(serviceAccount);
-
-  await sendOne(token, serviceAccount.project_id, {
-    key: `admin:${id}`,
-    title,
-    body,
-    type: "admin",
-    id: String(id),
-  });
-}
-
 export async function sendTestNotification(title, body, type = "article", id = "1252") {
   const raw = process.env.FCM_SERVICE_ACCOUNT;
   if (!raw) throw new Error("FCM_SERVICE_ACCOUNT absent");

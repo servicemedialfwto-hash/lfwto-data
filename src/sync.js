@@ -27,6 +27,28 @@ const META_PATH = path.join(OUTPUT_DIR, "meta.json");
 const CACHE_DIR = path.join(ROOT, "cache");
 const ARTICLE_CACHE_PATH = path.join(CACHE_DIR, "articles.json");
 const ARTICLES_DIR = path.join(ROOT, "public", "data", "articles");
+const CONTENT_DIR = path.join(ROOT, "content");
+
+async function copyAdminContent() {
+  const destination = path.join(ROOT, "public", "data");
+  await fs.mkdir(destination, { recursive: true });
+
+  for (const file of ["documents.json", "match-of-week.json"]) {
+    try {
+      await fs.copyFile(path.join(CONTENT_DIR, file), path.join(destination, file));
+    } catch {
+      // fichier absent
+    }
+  }
+
+  try {
+    await fs.cp(path.join(CONTENT_DIR, "docs"), path.join(destination, "docs"), {
+      recursive: true,
+    });
+  } catch {
+    // dossier absent
+  }
+}
 
 async function readPreviousBundle() {
   try {
@@ -265,6 +287,7 @@ async function main() {
   };
 
   await fs.mkdir(OUTPUT_DIR, { recursive: true });
+  await copyAdminContent();
   await fs.writeFile(BUNDLE_PATH, serialized, "utf8");
   await fs.writeFile(META_PATH, `${JSON.stringify(meta, null, 2)}\n`, "utf8");
 

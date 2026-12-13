@@ -1,0 +1,41 @@
+name: Admin notifications
+
+on:
+  push:
+    paths:
+      - "content/notification-requests/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: admin-notify
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Send pending notifications
+        env:
+          FCM_SERVICE_ACCOUNT: ${{ secrets.FCM_SERVICE_ACCOUNT }}
+        run: node src/admin-notify.js
+
+      - name: Persist notification state
+        run: |
+          git config user.name "LFWTO Bot"
+          git config user.email "servicemedialfwto@gmail.com"
+          git add content/notification-requests content/notifications-history.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update notification status"
+            git push
+          fi

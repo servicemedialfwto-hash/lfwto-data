@@ -2,6 +2,13 @@
   "updatedAt": "2026-12-13T00:00:00Z",
   "documents": [
     {
+      "id": "test-pipeline",
+      "category": "dtw",
+      "title": "Test technique publication",
+      "file": "docs/dtw/test-pipeline.pdf",
+      "publishedAt": "2026-12-13T10:54:58.002Z"
+    },
+    {
       "id": "arbitrage-initial",
       "category": "arbitrage",
       "title": "Designations arbitres - document officiel",

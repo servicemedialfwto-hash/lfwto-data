@@ -160,7 +160,12 @@ async function main() {
 
   try {
     const list = await fetchArticleList();
-    const missing = list.filter((article) => !articleCache[article.id]);
+    const missing = list.filter((article) => {
+      const cached = articleCache[article.id];
+      if (!cached) return true;
+      // Ancien format sans liens : la fiche est retéléchargée pour rendre les liens cliquables.
+      return (cached.blocks ?? []).some((block) => block.links === undefined);
+    });
     console.log(`Articles: ${list.length} publics, ${missing.length} fiches a telecharger`);
 
     const fetched = await mapLimit(missing, 4, async (article) => {

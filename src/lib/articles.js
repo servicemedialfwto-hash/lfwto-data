@@ -80,6 +80,32 @@ function imageFrom(block) {
   return null;
 }
 
+function normalizeHref(href) {
+  const value = decodeEntities(href).trim();
+  if (!value) return null;
+  if (/^(?:https?|mailto|tel):/i.test(value)) return value;
+  if (/^(?:javascript|data):/i.test(value) || value.startsWith("#")) return null;
+  return absoluteUrl(value);
+}
+
+export function linksIn(html) {
+  const links = [];
+  const seen = new Set();
+  const anchorRegex = /<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
+  let match;
+
+  while ((match = anchorRegex.exec(html))) {
+    const url = normalizeHref(match[1]);
+    if (!url || seen.has(url)) continue;
+    const text = stripTags(match[2]);
+    if (!text) continue;
+    seen.add(url);
+    links.push({ text, url });
+  }
+
+  return links;
+}
+
 export function parseArticleList(html) {
   const blocks = [
     ...html.split('<div class="recent-article">').slice(1),
@@ -130,18 +156,20 @@ export function articleBlocks(html) {
     const tag = match[1].toLowerCase();
     const text = stripTags(match[2]);
     if (!text) continue;
+    const links = linksIn(match[2]);
 
     if (tag.startsWith("h")) {
-      blocks.push({ type: "heading", text });
+      blocks.push({ type: "heading", text, links });
     } else if (tag === "li") {
       const last = blocks[blocks.length - 1];
       if (last?.type === "list") {
         last.items.push(text);
+        last.links.push(...links.filter((link) => !last.links.some((item) => item.url === link.url)));
       } else {
-        blocks.push({ type: "list", items: [text] });
+        blocks.push({ type: "list", items: [text], links });
       }
     } else {
-      blocks.push({ type: "paragraph", text });
+      blocks.push({ type: "paragraph", text, links });
     }
   }
 

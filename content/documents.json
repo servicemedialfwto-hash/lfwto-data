@@ -1,26 +1,19 @@
 {
-  "updatedAt": "2026-12-13T00:00:00Z",
-  "documents": [
-    {
-      "id": "arbitrage-initial",
-      "category": "arbitrage",
-      "title": "Designations arbitres - document officiel",
-      "file": "docs/arbitrage/arbitrage-2026-12-13.pdf",
-      "publishedAt": "2026-12-13T00:00:00Z"
-    },
-    {
-      "id": "dtw-initial",
-      "category": "dtw",
-      "title": "DTW - document officiel",
-      "file": "docs/dtw/dtw-2026-12-13.pdf",
-      "publishedAt": "2026-12-13T00:00:00Z"
-    },
-    {
-      "id": "amendes-initial",
-      "category": "amendes",
-      "title": "Amendes des clubs - document officiel",
-      "file": "docs/amendes/amendes-2026-12-13.pdf",
-      "publishedAt": "2026-12-13T00:00:00Z"
-    }
-  ]
+    "updatedAt": "2026-12-14T10:10:39.986Z",
+    "documents": [
+        {
+            "id": "dtw-initial",
+            "category": "dtw",
+            "title": "DTW - document officiel",
+            "file": "docs/dtw/dtw-2026-12-13.pdf",
+            "publishedAt": "2026-12-13T00:00:00Z"
+        },
+        {
+            "id": "amendes-initial",
+            "category": "amendes",
+            "title": "Amendes des clubs - document officiel",
+            "file": "docs/amendes/amendes-2026-12-13.pdf",
+            "publishedAt": "2026-12-13T00:00:00Z"
+        }
+    ]
 }

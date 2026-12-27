@@ -12,6 +12,13 @@ const byRank = (left, right) => rank(left) - rank(right) || left.localeCompare(r
 /** Le cahier des charges écrit « Honneur » pour la seule division senior. */
 const categoryName = (name) => (name === "Honneur" ? "Séniors" : name);
 
+/**
+ * « passport » liste les catégories que la Ligue veut dans le passeport d'un club. Le site officiel ne publie
+ * que des effectifs seniors : sans « Séniors » dans la liste, ni joueur ni encadrement senior n'est repris.
+ */
+const hidesSeniors = (club) => Boolean(club?.passport) && !club.passport.map(categoryName).includes("Séniors");
+const isSeniorStaff = (person) => /s[ée]niors?\b/i.test(person.role ?? "");
+
 const SMALL_WORDS = new Set(["de", "du", "des", "la", "le", "les", "et", "ou", "el", "en"]);
 const ACCENTS = { Etoile: "Étoile", Ecole: "École", Esperance: "Espérance" };
 
@@ -46,6 +53,7 @@ export function buildClubFiles({ bundle, territory, cache, history }) {
 
   const ids = [...new Set([...engaged.keys(), ...reference.keys()])];
   const known = (id) => (cache.clubs[id]?.seasonId === season.id ? cache.clubs[id] : null);
+  const rosterOf = (id) => (hidesSeniors(reference.get(id)) ? [] : (known(id)?.players ?? []));
 
   const clubs = ids.map((id) => {
     const official = engaged.get(id);
@@ -66,8 +74,9 @@ export function buildClubFiles({ bundle, territory, cache, history }) {
       founded: page?.founded ?? null,
       categories,
       toConfirm: [...new Set(expected.filter((category) => !categories.includes(category)))].sort(byRank),
-      staff: known(id)?.staff ?? [],
-      players: known(id)?.players.length ?? 0,
+      staff: (known(id)?.staff ?? []).filter((person) => !hidesSeniors(base) || !isSeniorStaff(person)),
+      players: rosterOf(id).length,
+      ...(base?.passport ? { passport: base.passport } : {}),
       history: historyOf(id, history),
     };
   });
@@ -77,7 +86,7 @@ export function buildClubFiles({ bundle, territory, cache, history }) {
   const players = [];
   const details = {};
   for (const { id } of clubs) {
-    const roster = known(id)?.players ?? [];
+    const roster = rosterOf(id);
     // Le site ne suit que les compétitions de la Ligue : un joueur dont l'équipe senior joue ailleurs
     // y a toujours zéro match, ce qui n'est pas une statistique.
     const followed = engaged.get(id)?.categories.has("Séniors") === true;

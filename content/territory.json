@@ -2,7 +2,7 @@
   "season": "2026/2027",
   "communes": [
     {"id": "tizi-ouzou", "name": "Tizi-Ouzou", "clubs": [
-      {"id": 674, "name": "JS Kabylie", "categories": ["U15", "U13", "U11"]},
+      {"id": 674, "name": "JS Kabylie", "categories": ["U15", "U13", "U11"], "passport": ["U15", "U13", "U11"]},
       {"id": 793, "name": "Jeunesse Sportive Boukhalfa", "categories": ["Honneur", "U20", "U17", "U15"]},
       {"id": 1149, "name": "Racing Club Betrouna", "categories": ["Honneur", "U20", "U17", "U15"]},
       {"id": 1142, "name": "Club Sportif Ihasnaouene", "categories": ["Honneur", "U20", "U17", "U15"]},

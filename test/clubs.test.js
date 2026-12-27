@@ -97,7 +97,7 @@ test("un joueur est relu après chaque match senior de son club, pas à chaque p
 });
 
 test("les fiches publiques suivent le site officiel et signalent ce qui reste à confirmer", () => {
-  const cache = { clubs: { 1146: clubRecord(1146, [1, 2]), 674: clubRecord(674, [4]) }, players: { 1: sheet(1), 4: sheet(1) } };
+  const cache = { clubs: { 1146: clubRecord(1146, [1, 2]), 792: clubRecord(792, [4]) }, players: { 1: sheet(1), 4: sheet(1) } };
   const history = { 5: { label: "2025/2026", divisions: [{ name: "HONNEUR A", category: "Séniors", rows: [{ clubId: 1146, position: 1, points: 40 }, { clubId: 3, position: 2 }] }] } };
   const { clubs, players, details } = buildClubFiles({ bundle, territory, cache, history });
   const club = (id) => clubs.clubs.find((entry) => entry.id === id);
@@ -113,8 +113,24 @@ test("les fiches publiques suivent le site officiel et signalent ce qui reste à
   assert.deepEqual(stats(1), { matches: 1, minutes: 90, goals: 1, yellow: 0, red: 0 });
   assert.equal(stats(2), null, "fiche pas encore lue");
   assert.equal(stats(4), null, "équipe senior absente de la Ligue");
-  assert.deepEqual(details[674].players[4].log, []);
+  assert.deepEqual(details[792].players[4].log, []);
   assert.equal(details[1146].players[1].log.length, 2);
+});
+
+test("la JS Kabylie garde U15, U13 et U11 : son effectif senior ne revient jamais", () => {
+  const staff = [{ name: "A", role: "Entraîneur adjoint Séniors" }, { name: "B", role: "Entraîneur U15" }];
+  // Ce que le site officiel renvoie à chaque nouvelle lecture : l'effectif professionnel.
+  const cache = {
+    clubs: { 674: { ...clubRecord(674, [4, 5]), staff }, 792: { ...clubRecord(792, [7]), staff } },
+    players: { 4: sheet(1), 5: sheet(1), 7: sheet(1) },
+  };
+  const { clubs, players, details } = buildClubFiles({ bundle, territory, cache, history: {} });
+  const club = (id) => clubs.clubs.find((entry) => entry.id === id);
+
+  assert.deepEqual([club(674).passport, club(674).players, club(674).staff], [["U15", "U13", "U11"], 0, [staff[1]]]);
+  assert.equal(details[674], undefined);
+  assert.deepEqual(players.players.map((player) => [player.id, player.clubId]), [[7, 792]], "les autres clubs ne changent pas");
+  assert.deepEqual([club(792).passport, club(792).players, club(792).staff], [undefined, 1, staff]);
 });
 
 test("les noms de clubs ont une seule présentation", () => {

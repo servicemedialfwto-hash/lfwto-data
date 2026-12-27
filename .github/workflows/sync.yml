@@ -1,67 +1,135 @@
 name: Sync LFWTO data
 
 on:
+  # Le serveur LFWTO déclenche la collecte toutes les 5 minutes (workflow_dispatch).
+  # Cette planification est un secours : GitHub la retarde souvent de 30 à 80 minutes.
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "7,37 * * * *"
   workflow_dispatch:
+    inputs:
+      scope:
+        description: "light : actualités, vidéos et matchs en cours. full : tout le site officiel."
+        type: choice
+        options: [full, light]
+        default: full
   push:
+    branches: [main]
     paths:
       - "content/**"
+      - "src/**"
 
 permissions:
   contents: write
   pages: write
   id-token: write
 
+# Une collecte n'est jamais interrompue : une notification pourrait partir sans être enregistrée.
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 20
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 22
 
-      - name: Install PDF renderer
-        run: sudo apt-get update && sudo apt-get install -y poppler-utils
-
-      - name: Collect official data
-        run: node src/sync.js
-        env:
-          FCM_SERVICE_ACCOUNT: ${{ secrets.FCM_SERVICE_ACCOUNT }}
-
-      - name: Persist article cache
+      - name: Identité du robot
         run: |
-          if [ -f cache/articles.json ]; then
-            git config user.name "LFWTO Bot"
-            git config user.email "servicemedialfwto@gmail.com"
-            git add cache/articles.json cache/notifications.json cache/youtube-status.json
-            if ! git diff --cached --quiet; then
-              git commit -m "Update sync cache"
-              git push
-            fi
+          git config user.name "LFWTO Bot"
+          git config user.email "servicemedialfwto@gmail.com"
+
+      - name: Reprendre le site précédent
+        id: cache
+        uses: actions/cache/restore@v6
+        with:
+          path: public
+          key: site-${{ github.run_id }}
+          restore-keys: site-
+
+      # Sans copie du site précédent, une collecte légère publierait un site incomplet.
+      - name: Choisir la collecte
+        id: scope
+        env:
+          REQUESTED: ${{ inputs.scope || 'full' }}
+          RESTORED: ${{ steps.cache.outputs.cache-matched-key }}
+        run: |
+          if [ "$REQUESTED" = "light" ] && [ -n "$RESTORED" ]; then
+            echo "value=light" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=full" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Install PDF renderer
+        if: steps.scope.outputs.value == 'full'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+
+      - name: Collect official data
+        id: sync
+        run: node src/sync.js
+        env:
+          SYNC_SCOPE: ${{ steps.scope.outputs.value }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+
+      - name: Persist article cache
+        continue-on-error: true
+        run: bash scripts/push.sh "Update sync cache"
+
       - name: Configure Pages
-        uses: actions/configure-pages@v5
+        if: steps.sync.outputs.changed == 'true'
+        uses: actions/configure-pages@v6
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        if: steps.sync.outputs.changed == 'true'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: public
 
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        if: steps.sync.outputs.changed == 'true'
+        uses: actions/deploy-pages@v5
         continue-on-error: true
 
       - name: Retry Pages deployment
         if: steps.deployment.outcome == 'failure'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
+
+      - name: Garder une copie du site
+        if: steps.sync.outputs.changed == 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: public
+          key: site-${{ github.run_id }}-${{ github.run_attempt }}
+
+      # Les notifications partent après la publication : le contenu annoncé est déjà consultable.
+      - name: Réserver les notifications
+        id: claim
+        run: node src/notify.js claim
+
+      - name: Enregistrer la réservation
+        run: |
+          bash scripts/push.sh "Notifications: réservation"
+
+      - name: Envoyer les notifications
+        if: steps.claim.outputs.claimed != '0'
+        env:
+          FCM_SERVICE_ACCOUNT: ${{ secrets.FCM_SERVICE_ACCOUNT }}
+        run: node src/notify.js send
+
+      - name: Enregistrer le résultat
+        if: always() && steps.claim.outputs.claimed != '' && steps.claim.outputs.claimed != '0'
+        run: |
+          bash scripts/push.sh "Notifications: résultat d'envoi"

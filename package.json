@@ -1,13 +1,14 @@
 {
   "name": "lfwto-data",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "description": "Collecteur et publication des donnees officielles LFWTO",
   "scripts": {
-    "sync": "node src/sync.js"
+    "sync": "node src/sync.js",
+    "test": "node --test"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22"
   }
 }

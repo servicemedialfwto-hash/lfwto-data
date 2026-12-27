@@ -1,38 +1,28 @@
 import { fetchText, mapLimit } from "./http.js";
 import { SITE } from "./site.js";
 
-export async function fetchDesignations(seasonId, divisions) {
-  const results = await mapLimit(divisions, 4, async (division) => {
+/** @param previous désignations déjà publiées, gardées pour une division que le site ne renvoie pas. */
+export async function fetchDesignations(seasonId, divisions, previous = []) {
+  return mapLimit(divisions, 4, async (division) => {
+    const base = {
+      divisionId: division.id,
+      divisionName: division.name,
+      category: division.category,
+      groupNumber: division.groupNumber,
+    };
+
     try {
       const html = await fetchText(
         `${SITE}/fr/referee-assignments?season=${seasonId}&division=${division.id}&matchday=all`,
         { timeout: 60_000 },
       );
-
-      const latest = parseLatestDesignation(html);
-
-      return {
-        divisionId: division.id,
-        divisionName: division.name,
-        category: division.category,
-        groupNumber: division.groupNumber,
-        roundName: latest.roundName,
-        matches: latest.matches,
-      };
+      return { ...base, ...parseLatestDesignation(html) };
     } catch (error) {
       console.warn(`Designations ${division.name}: ${error.message}`);
-      return {
-        divisionId: division.id,
-        divisionName: division.name,
-        category: division.category,
-        groupNumber: division.groupNumber,
-        roundName: null,
-        matches: [],
-      };
+      const known = previous.find((entry) => entry.divisionId === division.id);
+      return { ...base, roundName: known?.roundName ?? null, matches: known?.matches ?? [] };
     }
   });
-
-  return results;
 }
 
 export function parseLatestDesignation(html) {

@@ -1,24 +1,5 @@
 {
-    "updatedAt": "2026-12-14T10:01:54.879Z",
-    "published": true,
-    "matches": [
-        {
-            "id": "",
-            "home": "الفريق البرتقال ",
-            "away": "الفريق الأصفر ",
-            "category": "كل الانواع",
-            "date": "16-12-2026",
-            "time": "17h30",
-            "stadium": "Marena "
-        },
-        {
-            "id": "",
-            "home": "LFWTO",
-            "away": "LWFB",
-            "category": "U21",
-            "date": "33_12_2038",
-            "time": "23h59",
-            "stadium": "Timizart"
-        }
-    ]
+  "updatedAt": "2026-12-27T12:00:00Z",
+  "published": false,
+  "matches": []
 }

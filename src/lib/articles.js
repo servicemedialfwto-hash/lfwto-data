@@ -175,7 +175,7 @@ export function articleBlocks(html) {
 
   if (blocks.length === 0) {
     const text = stripTags(cleaned);
-    if (text) blocks.push({ type: "paragraph", text });
+    if (text) blocks.push({ type: "paragraph", text, links: linksIn(cleaned) });
   }
 
   const images = [...cleaned.matchAll(/<img\b[^>]*src="([^"]+)"/gi)]
@@ -216,41 +216,67 @@ export function parseArticleDetail(html, id) {
   };
 }
 
-export async function fetchArticleList({ maxPages = 10 } = {}) {
-  const all = [];
+const MAX_ARTICLES = 150;
+
+/**
+ * Lit les actualités, de la plus récente à la plus ancienne, et s'arrête dès qu'une page entière
+ * est déjà connue. Avec `onlyLatest`, seule la première page est relue.
+ */
+export async function fetchArticleList({
+  previous = [],
+  onlyLatest = false,
+  maxPages = 10,
+  load = (page) => fetchText(`${SITE}/fr/articles?page=${page}&category=-1`, { timeout: 60_000 }),
+} = {}) {
+  const known = new Set(previous.map((article) => article.id));
+  const read = [];
 
   for (let page = 1; page <= maxPages; page += 1) {
-    const html = await fetchText(`${SITE}/fr/articles?page=${page}&category=-1`, {
-      timeout: 60_000,
-    });
+    const html = await load(page);
     const articles = parseArticleList(html);
+    if (articles.length === 0) {
+      if (page === 1) throw new Error("Aucun article sur la premiere page");
+      break;
+    }
+    read.push(...articles);
 
-    if (articles.length === 0) break;
-    all.push(...articles);
-
-    if (!new RegExp(`page=${page + 1}[^0-9]`).test(html)) break;
+    const nothingNew = articles.every((article) => known.has(article.id));
+    const lastPage = !new RegExp(`page=${page + 1}[^0-9]`).test(html);
+    if (onlyLatest || nothingNew || lastPage) break;
   }
 
-  const byId = new Map();
-  for (const article of all) {
-    const existing = byId.get(article.id);
-    if (!existing) {
-      byId.set(article.id, article);
-      continue;
-    }
+  // Un article connu, plus récent que ceux des pages lues mais absent de celles-ci, a été retiré du site.
+  const oldest = read.map((article) => article.date).filter(Boolean).sort()[0] ?? "";
+  const older = previous.filter((article) => !(String(article.date ?? "") > oldest));
+  return mergeArticles([...older, ...read]).slice(0, MAX_ARTICLES);
+}
 
+/** Un même article apparaît plusieurs fois (bandeau et liste) : les informations se complètent. */
+export function mergeArticles(articles) {
+  const byId = new Map();
+
+  for (const article of articles) {
+    const existing = byId.get(article.id) ?? {};
     byId.set(article.id, {
       ...existing,
       ...article,
-      image: article.image ?? existing.image,
-      date: article.date ?? existing.date,
-      category: article.category ?? existing.category,
+      image: article.image ?? existing.image ?? null,
+      date: article.date ?? existing.date ?? null,
+      category: article.category ?? existing.category ?? null,
     });
   }
 
-  return [...byId.values()].sort((left, right) =>
-    String(right.date ?? "").localeCompare(String(left.date ?? "")),
+  return [...byId.values()].sort(
+    (left, right) =>
+      String(right.date ?? "").localeCompare(String(left.date ?? "")) || right.id - left.id,
   );
+}
+
+/** Une fiche récente est relue toutes les 6 heures : la Ligue corrige parfois un article publié. */
+export function needsDetail(article, cached, { now, recent }) {
+  if (!cached) return true;
+  if ((cached.blocks ?? []).some((block) => block.links === undefined)) return true;
+  return recent && now - Date.parse(cached.fetchedAt ?? 0) > 6 * 60 * 60 * 1000;
 }
 
 export async function fetchArticleDetail(id) {

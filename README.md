@@ -5,27 +5,51 @@ Ce dépôt public ne contient **aucun code de l'application**. Il contient uniqu
 ## Sources
 
 - Site officiel : `https://www.lfwto.dz`
-  - `/fr/calendar-data?division=&season=&matchday=all`
-  - `/fr/ranking-competitions-data?season=`
-  - `/fr/ranking-rounds-data?season=&competition=`
-  - `/fr/articles` et `/fr/article/<id>`
-- Chaîne YouTube officielle : `UC4wuKu9N3c_Acf3K41hv9Ig` (flux RSS pour les vidéos)
-- Document d'arbitrage : export PDF public
+- Chaîne YouTube officielle : `UC4wuKu9N3c_Acf3K41hv9Ig`
+- `content/` : ce que LFWTO ADMIN publie (PDF, documents, match de la semaine)
 
 ## Sortie
 
-- `public/data/bundle.json` — saison, divisions, matchs, classements, vidéos YouTube
-- `public/data/meta.json` — compteurs, avertissements, empreinte SHA-256
-- `public/arbitrage/` — pages du document d'arbitrage (à venir)
+Publiée sur `https://servicemedialfwto-hash.github.io/lfwto-data/data/` :
+
+- `bundle.json` — saison, divisions, matchs, classements, vidéos, actualités, documents, désignations
+- `meta.json` — compteurs, sources conservées après une panne, empreintes
+- `articles/<id>.json` — texte complet d'une actualité
+- `documents.json`, `docs/`, `match-of-week.json` — contenus d'ADMIN
+
+## Cadence
+
+| Collecte | Déclenchement | Contenu |
+|---|---|---|
+| Légère | Toutes les 5 minutes | Actualités, vidéos, contenus d'ADMIN, divisions qui jouent en ce moment |
+| Complète | Toutes les 30 minutes | Tout le site officiel |
+
+Le site n'est republié que si son contenu a changé.
+
+## En cas de panne d'une source
+
+Chaque source garde sa dernière version valide (`staleSources` dans `meta.json`). Une collecte manifestement incomplète est refusée et la version en ligne reste en place. Après quatre pannes de suite, le site officiel n'est plus sollicité jusqu'au passage suivant.
+
+## Notifications automatiques
+
+Une notification est réservée dans `cache/notifications.json`, enregistrée, puis envoyée : elle ne peut pas partir deux fois.
+
+- Actualité, direct, vidéo : une notification par contenu, jamais pour un contenu ancien.
+- Programmation : une seule notification pour toutes les journées publiées ensemble, et aucune si un article « Programmation » les annonce déjà.
+- Plafonds : 5 par passage, 12 par jour.
+- Jamais de notification pour un résultat, un score ou un classement.
+
+## Secrets GitHub
+
+- `FCM_SERVICE_ACCOUNT` — envoi des notifications.
+- `YOUTUBE_API_KEY` — directs en cours et liste complète des vidéos. Sans cette clé, le collecteur lit le flux public de la chaîne et ne détecte pas les directs.
 
 ## Exécution locale
 
 ```bash
+npm test
 node src/sync.js
+SYNC_SCOPE=light node src/sync.js
 ```
 
-Aucune dépendance npm : Node 20+ suffit.
-
-## Publication
-
-Le workflow GitHub Actions `Sync LFWTO data` s'exécute toutes les 15 minutes, régénère le bundle et le publie sur GitHub Pages. En cas d'échec partiel, les dernières données valides sont conservées division par division.
+Aucune dépendance npm : Node 22 suffit.

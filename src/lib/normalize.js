@@ -1,12 +1,12 @@
 import { absoluteUrl } from "./site.js";
 
-export function categoryOf(name, fallback = null) {
-  if (fallback && fallback !== "-") return fallback;
-  if (/u20/i.test(name)) return "U20";
-  if (/u17/i.test(name)) return "U17";
-  if (/u15/i.test(name)) return "U15";
-  if (/u13/i.test(name)) return "U13";
-  return "Séniors";
+/** Au-delà de ce délai après le coup d'envoi, un score publié est un résultat, plus un direct. */
+const RESULT_DELAY_MS = 2 * 60 * 60 * 1000;
+
+/** « U20 Groupe 01 », « Groupe 02 -U11 » : toute catégorie Uxx est reconnue, présente ou future. */
+export function categoryOf(name) {
+  const youth = String(name).match(/\bU\s?-?\s?(\d{1,2})\b/i);
+  return youth ? `U${Number(youth[1])}` : "Séniors";
 }
 
 export function buildRounds(matches, rankingRounds = []) {
@@ -41,10 +41,14 @@ function scoreValue(raw) {
   return Number(text);
 }
 
-function statusOf(match) {
+/**
+ * Le site affiche un score dès sa saisie, puis le valide plus tard (`decision`).
+ * Un match qui a un score et dont le coup d'envoi est passé n'est donc plus « à venir ».
+ */
+export function statusOf(match, { hasScore, kickoff, now }) {
   if (match.live) return "LIVE";
-  if (match.decision === "PLAYED") return "FINISHED";
-  if (match.decision === "FORFEITED" || match.decision === "LOST") return "FINISHED";
+  if (["PLAYED", "FORFEITED", "LOST"].includes(match.decision)) return "FINISHED";
+  if (hasScore && kickoff !== null && now - Date.parse(kickoff) > RESULT_DELAY_MS) return "FINISHED";
   return "UPCOMING";
 }
 
@@ -61,9 +65,12 @@ function cleanText(value) {
   return text;
 }
 
-export function normalizeMatch(raw, division) {
+export function normalizeMatch(raw, division, now = Date.now()) {
   const homeScore = scoreValue(raw.homeScore);
   const awayScore = scoreValue(raw.awayScore);
+  const hasScore = homeScore !== null && awayScore !== null;
+  const kickoff = kickoffOf(raw);
+  const status = statusOf(raw, { hasScore, kickoff, now });
 
   return {
     id: raw.id,
@@ -85,9 +92,11 @@ export function normalizeMatch(raw, division) {
       shortName: cleanText(raw.awayClub?.surname),
       logo: absoluteUrl(raw.awayClub?.imageUrl),
     },
-    score: homeScore !== null && awayScore !== null ? { home: homeScore, away: awayScore } : null,
-    status: statusOf(raw),
-    kickoff: kickoffOf(raw),
+    score: hasScore ? { home: homeScore, away: awayScore } : null,
+    status,
+    // Score publié mais pas encore validé par la Ligue : il ne compte pas au classement.
+    ...(status === "FINISHED" && raw.decision === "NOT_PLAYED" ? { provisional: true } : {}),
+    kickoff,
     dateLabel: cleanText(raw.date),
     timeLabel: cleanText(raw.time),
     stadium: cleanText(raw.stade),

@@ -3,7 +3,7 @@ import { fetchJson, fetchText } from "./http.js";
 export const SITE = "https://www.lfwto.dz";
 
 export async function discoverSeason() {
-  const html = await fetchText(`${SITE}/fr/calendar`, { timeout: 120_000, tries: 2 });
+  const html = await fetchText(`${SITE}/fr/calendar`, { timeout: 60_000, tries: 2 });
   const selectorIndex = html.indexOf("calendar-season-selector");
 
   if (selectorIndex < 0) {

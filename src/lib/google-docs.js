@@ -25,11 +25,20 @@ const DOCS = {
   },
 };
 
-export async function syncGoogleDocs() {
+/**
+ * Anciens documents Google, encore lus par la version 1.1.3st installée (Plus > Arbitrage).
+ * @param refresh false : garde les pages déjà générées lorsqu'elles existent.
+ */
+export async function syncGoogleDocs({ refresh = true } = {}) {
   const manifests = {};
 
   for (const [key, doc] of Object.entries(DOCS)) {
     try {
+      const existing = refresh ? null : await readManifest(key);
+      if (existing) {
+        manifests[key] = existing;
+        continue;
+      }
       manifests[key] = await syncDoc(key, doc);
       console.log(`Document ${key}: ${manifests[key].pageCount} pages`);
     } catch (error) {
@@ -38,6 +47,11 @@ export async function syncGoogleDocs() {
   }
 
   return manifests;
+}
+
+async function readManifest(key) {
+  const file = path.join(ROOT, "public", "data", key, "manifest.json");
+  return fs.readFile(file, "utf8").then(JSON.parse).catch(() => null);
 }
 
 async function syncDoc(key, doc) {

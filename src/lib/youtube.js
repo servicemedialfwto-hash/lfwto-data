@@ -1,135 +1,185 @@
-import fs from "node:fs/promises";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-
-import { fetchText } from "./http.js";
+import { fetchJson, fetchStatus, fetchText, mapLimit } from "./http.js";
 
 export const YOUTUBE_CHANNEL_ID = "UC4wuKu9N3c_Acf3K41hv9Ig";
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const STATUS_CACHE = path.join(ROOT, "cache", "youtube-status.json");
-const BROWSER_UA =
-  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
+const UPLOADS_PLAYLIST_ID = `UU${YOUTUBE_CHANNEL_ID.slice(2)}`;
+const API = "https://www.googleapis.com/youtube/v3";
+const MAX_VIDEOS = 200;
+const PAGE_SIZE = 50;
 
-function decodeEntities(value) {
-  return value
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)));
+/**
+ * Vidéos et directs de la chaîne officielle.
+ *
+ * Avec YOUTUBE_API_KEY : API officielle, seule source fiable pour les directs en cours.
+ * Sans clé : flux public de la chaîne, sans détection des directs (`liveKnown` vaut false).
+ */
+export async function fetchYoutube({
+  apiKey = process.env.YOUTUBE_API_KEY,
+  previous = null,
+  http = { fetchJson, fetchStatus, fetchText },
+} = {}) {
+  if (apiKey) {
+    try {
+      return await fromApi(apiKey, http);
+    } catch (error) {
+      // L'adresse contient la clé : elle ne doit jamais apparaître dans les journaux publics.
+      console.warn(`API YouTube indisponible, repli sur le flux public: ${redact(error.message, apiKey)}`);
+    }
+  }
+  return fromFeed(previous, http);
 }
 
-function tag(xml, name) {
-  const match = xml.match(new RegExp(`<${name}>([\\s\\S]*?)</${name}>`));
-  return match ? match[1].trim() : null;
+function redact(message, apiKey) {
+  return String(message).replaceAll(apiKey, "***");
 }
 
-export async function fetchYoutube() {
-  const xml = await fetchText(
+function channel(live, lives, videos, liveKnown) {
+  return {
+    channelId: YOUTUBE_CHANNEL_ID,
+    channelUrl: `https://www.youtube.com/channel/${YOUTUBE_CHANNEL_ID}`,
+    liveKnown,
+    live,
+    lives,
+    videos,
+  };
+}
+
+const watchUrl = (id) => `https://www.youtube.com/watch?v=${id}`;
+const defaultThumbnail = (id) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+const newestFirst = (left, right) => String(right.published ?? "").localeCompare(String(left.published ?? ""));
+
+// --- API officielle ---------------------------------------------------------------------------
+
+async function fromApi(apiKey, http) {
+  const ids = [];
+  let pageToken = "";
+
+  do {
+    const page = await http.fetchJson(
+      `${API}/playlistItems?part=contentDetails&playlistId=${UPLOADS_PLAYLIST_ID}` +
+        `&maxResults=${PAGE_SIZE}${pageToken ? `&pageToken=${pageToken}` : ""}&key=${apiKey}`,
+      { timeout: 30_000 },
+    );
+    ids.push(...(page.items ?? []).map((item) => item.contentDetails?.videoId).filter(Boolean));
+    pageToken = page.nextPageToken ?? "";
+  } while (pageToken && ids.length < MAX_VIDEOS);
+
+  const items = [];
+  for (let start = 0; start < ids.length; start += PAGE_SIZE) {
+    const batch = ids.slice(start, start + PAGE_SIZE).join(",");
+    const page = await http.fetchJson(
+      `${API}/videos?part=snippet,status,contentDetails,liveStreamingDetails&id=${batch}&key=${apiKey}`,
+      { timeout: 30_000 },
+    );
+    items.push(...(page.items ?? []));
+  }
+
+  return fromApiItems(items);
+}
+
+export function fromApiItems(items) {
+  const lives = [];
+  const videos = [];
+
+  for (const item of items) {
+    const { snippet, status, liveStreamingDetails: stream, contentDetails } = item;
+    if (!item.id || !snippet?.title || status?.privacyStatus !== "public") continue;
+
+    const embeddable = status.embeddable !== false;
+    const broadcast = snippet.liveBroadcastContent;
+
+    if (broadcast === "live") {
+      lives.push({
+        videoId: item.id,
+        title: snippet.title,
+        url: watchUrl(item.id),
+        startedAt: stream?.actualStartTime ?? null,
+        embeddable,
+      });
+      continue;
+    }
+
+    // Direct annoncé mais pas commencé, ou envoi encore en traitement : rien à lire pour l'instant.
+    if (broadcast === "upcoming" || !["processed", undefined].includes(status.uploadStatus)) continue;
+
+    videos.push({
+      id: item.id,
+      title: snippet.title,
+      published: stream?.actualStartTime ?? snippet.publishedAt ?? null,
+      thumbnail: snippet.thumbnails?.high?.url ?? defaultThumbnail(item.id),
+      url: watchUrl(item.id),
+      kind: stream ? "replay" : "video",
+      duration: contentDetails?.duration ?? null,
+      embeddable,
+    });
+  }
+
+  lives.sort((left, right) => String(right.startedAt ?? "").localeCompare(String(left.startedAt ?? "")));
+  videos.sort(newestFirst);
+  return channel(lives[0] ?? null, lives, videos, true);
+}
+
+// --- Flux public ------------------------------------------------------------------------------
+
+async function fromFeed(previous, http) {
+  const xml = await http.fetchText(
     `https://www.youtube.com/feeds/videos.xml?channel_id=${YOUTUBE_CHANNEL_ID}`,
     { timeout: 40_000, tries: 3 },
   );
+  const recent = parseFeed(xml);
 
-  const entries = [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map((match) => match[1]);
+  const checked = await mapLimit(recent, 5, async (video) => {
+    const status = await http
+      .fetchStatus(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(video.url)}`)
+      .catch(() => 0);
 
-  const parsed = entries
-    .map((entry) => {
+    // Seule une réponse « introuvable » écarte une vidéo. Un refus ou une panne ne prouve rien :
+    // l'ancien contrôle écartait pour toujours des vidéos parfaitement lisibles.
+    if (status === 404 || status === 400) return null;
+    return { ...video, embeddable: status !== 401 && status !== 403 };
+  });
+
+  const known = new Map();
+  // Le flux ne montre que les 15 dernières vidéos : on garde les précédentes.
+  for (const video of [...checked.filter(Boolean), ...(previous?.videos ?? [])]) {
+    if (!known.has(video.id)) known.set(video.id, video);
+  }
+  for (const [index, video] of recent.entries()) {
+    if (checked[index] === null) known.delete(video.id);
+  }
+
+  return channel(null, [], [...known.values()].sort(newestFirst).slice(0, MAX_VIDEOS), false);
+}
+
+export function parseFeed(xml) {
+  return [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)]
+    .map(([, entry]) => {
       const id = tag(entry, "yt:videoId");
-      const title = tag(entry, "title");
-      const published = tag(entry, "published");
-      const thumbnail = entry.match(/<media:thumbnail[^>]*url="([^"]+)"/);
-
+      const title = decodeEntities(tag(entry, "title") ?? "");
       if (!id || !title) return null;
 
       return {
         id,
-        title: decodeEntities(title),
-        published,
-        thumbnail: thumbnail ? thumbnail[1] : `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
-        url: `https://www.youtube.com/watch?v=${id}`,
+        title,
+        published: tag(entry, "published"),
+        thumbnail: entry.match(/<media:thumbnail[^>]*url="([^"]+)"/)?.[1] ?? defaultThumbnail(id),
+        url: watchUrl(id),
+        // Le flux ne dit pas si une vidéo vient d'un direct ; la Ligue l'écrit dans ses titres.
+        kind: /en direct/i.test(title) ? "replay" : "video",
       };
     })
     .filter(Boolean);
-
-  const live = await fetchLive();
-  const playable = await filterPlayable(parsed);
-
-  return {
-    channelId: YOUTUBE_CHANNEL_ID,
-    channelUrl: `https://www.youtube.com/channel/${YOUTUBE_CHANNEL_ID}`,
-    live,
-    videos: playable.filter((video) => video.id !== live?.videoId),
-  };
 }
 
-async function filterPlayable(videos) {
-  let cache = {};
-
-  try {
-    cache = JSON.parse(await fs.readFile(STATUS_CACHE, "utf8"));
-  } catch {
-    // premier passage
-  }
-
-  let changed = false;
-
-  for (const video of videos) {
-    if (cache[video.id]) continue;
-
-    try {
-      cache[video.id] = await checkPlayability(video.id);
-      changed = true;
-    } catch {
-      // verification impossible: on garde la video
-    }
-  }
-
-  if (changed) {
-    await fs.mkdir(path.dirname(STATUS_CACHE), { recursive: true });
-    await fs.writeFile(STATUS_CACHE, JSON.stringify(cache));
-  }
-
-  return videos.filter((video) => cache[video.id] !== "unplayable");
+function tag(xml, name) {
+  return xml.match(new RegExp(`<${name}>([\\s\\S]*?)</${name}>`))?.[1].trim() ?? null;
 }
 
-async function checkPlayability(videoId) {
-  const html = await fetchText(`https://www.youtube.com/watch?v=${videoId}`, {
-    timeout: 60_000,
-    tries: 2,
-    userAgent: BROWSER_UA,
-  });
-
-  const status = html.match(/"playabilityStatus":\{"status":"([^"]+)"/)?.[1];
-  if (!status) return "unknown";
-  return status === "OK" ? "ok" : "unplayable";
-}
-
-async function fetchLive() {
-  try {
-    const html = await fetchText(
-      `https://www.youtube.com/channel/${YOUTUBE_CHANNEL_ID}/live`,
-      { timeout: 30_000, tries: 1 },
-    );
-
-    const offline = html.includes("LIVE_STREAM_OFFLINE");
-    const hasLiveManifest = html.includes("hlsManifestUrl");
-    const playable = /"playabilityStatus":\{"status":"OK"/.test(html);
-
-    if (offline || !hasLiveManifest || !playable) return null;
-
-    const videoId = html.match(/"videoId":"([\w-]{11})"/)?.[1];
-    if (!videoId) return null;
-
-    const title = html.match(/<meta name="title" content="([^"]+)"/)?.[1] ?? "Direct LFWTO";
-
-    return {
-      videoId,
-      title: decodeEntities(title),
-      url: `https://www.youtube.com/watch?v=${videoId}`,
-    };
-  } catch {
-    return null;
-  }
+function decodeEntities(value) {
+  return value
+    .replace(/&quot;/g, '"')
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
+    .replace(/&amp;/g, "&");
 }

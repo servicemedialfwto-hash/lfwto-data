@@ -2,7 +2,8 @@ name: Sync LFWTO data
 
 on:
   # Le serveur LFWTO déclenche la collecte toutes les 5 minutes (workflow_dispatch).
-  # Cette planification est un secours : GitHub la retarde souvent de 30 à 80 minutes.
+  # Cette planification est un secours : GitHub la retarde souvent de 30 à 80 minutes. Elle ne relit
+  # tout le site de la Ligue que si le serveur s'est arrêté.
   schedule:
     - cron: "7,37 * * * *"
   workflow_dispatch:
@@ -19,6 +20,7 @@ on:
       - "src/**"
 
 permissions:
+  actions: read
   contents: write
   pages: write
   id-token: write
@@ -66,6 +68,7 @@ jobs:
           REQUESTED: ${{ inputs.scope }}
           RESTORED: ${{ steps.cache.outputs.cache-matched-key }}
           BEFORE: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
         run: bash scripts/scope.sh >> "$GITHUB_OUTPUT"
 
       - name: Install PDF renderer

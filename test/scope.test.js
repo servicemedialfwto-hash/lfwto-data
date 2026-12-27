@@ -37,5 +37,23 @@ test("seule une publication d'ADMIN évite de relire le site officiel", (t) => {
   assert.equal(scope({ BEFORE: "0".repeat(40), GITHUB_SHA: admin }), "value=full", "début de l'envoi inconnu");
   assert.equal(scope({ BEFORE: start, GITHUB_SHA: admin, RESTORED: "" }), "value=full", "aucune copie du site");
   assert.equal(scope({ GITHUB_EVENT_NAME: "workflow_dispatch", REQUESTED: "light", BEFORE: "", GITHUB_SHA: admin }), "value=light");
-  assert.equal(scope({ GITHUB_EVENT_NAME: "schedule", BEFORE: "", GITHUB_SHA: admin }), "value=full");
+});
+
+test("la collecte de secours ne relit tout que si le serveur s'est arrêté", (t) => {
+  const bin = fs.mkdtempSync(path.join(os.tmpdir(), "lfwto-gh-"));
+  t.after(() => fs.rmSync(bin, { recursive: true, force: true }));
+  const scope = (answer) => {
+    fs.writeFileSync(path.join(bin, "gh"), `#!/usr/bin/env bash\n${answer}\n`, { mode: 0o755 });
+    return execFileSync("bash", [SCRIPT.replaceAll("\\", "/")], {
+      cwd: bin,
+      encoding: "utf8",
+      env: { ...process.env, PATH: `${bin}${path.delimiter}${process.env.PATH}`, RESTORED: "site-1", REQUESTED: "", GITHUB_EVENT_NAME: "schedule" },
+    }).trim();
+  };
+  const ago = (minutes) => new Date(Date.now() - minutes * 60_000).toISOString();
+
+  assert.equal(scope(`echo ${ago(6)}`), "value=light");
+  assert.equal(scope(`echo ${ago(45)}`), "value=full", "serveur arrêté");
+  assert.equal(scope("exit 1"), "value=full", "GitHub ne répond pas");
+  assert.equal(scope("true"), "value=full", "aucun lancement connu");
 });

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
 
-import { articleBlocks, needsDetail } from "../src/lib/articles.js";
+import { DETAIL_FORMAT, articleBlocks, needsDetail } from "../src/lib/articles.js";
 import { stripTags } from "../src/lib/html.js";
 import { readTable } from "../src/lib/tables.js";
 
@@ -58,12 +58,13 @@ test("le texte est rendu comme sur le site", () => {
   assert.equal(stripTags("Date<br> et\n   lieu"), "Date\net lieu");
   assert.equal(stripTags("<p>&nbsp;</p>"), "");
   assert.equal(stripTags("<div>un</div><div>deux</div>"), "un deux");
+  assert.equal(stripTags("arbitres (\u0650Coupe) \u0645\u064f\u0628"), "arbitres (Coupe) \u0645\u064f\u0628");
 });
 
 test("une fiche gardée est relue quand sa lecture a changé", () => {
   const now = Date.parse("2026-12-27T12:00:00Z");
   assert.equal(needsDetail({ id: 1 }, undefined, { now }), true);
   assert.equal(needsDetail({ id: 1 }, { blocks: [], fetchedAt: "2026-12-27T11:00:00Z" }, { now }), true);
-  assert.equal(needsDetail({ id: 1 }, { format: 2, fetchedAt: "2026-12-01T00:00:00Z" }, { now, recent: false }), false);
-  assert.equal(needsDetail({ id: 1 }, { format: 2, fetchedAt: "2026-12-27T01:00:00Z" }, { now, recent: true }), true);
+  assert.equal(needsDetail({ id: 1 }, { format: DETAIL_FORMAT, fetchedAt: "2026-12-01T00:00:00Z" }, { now, recent: false }), false);
+  assert.equal(needsDetail({ id: 1 }, { format: DETAIL_FORMAT, fetchedAt: "2026-12-27T01:00:00Z" }, { now, recent: true }), true);
 });

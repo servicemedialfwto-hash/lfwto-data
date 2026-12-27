@@ -64,6 +64,8 @@ export function stripTags(value) {
     .replace(INLINE_TAG, "")
     .replace(/<[^>]+>/g, " ");
   return decodeEntities(text)
+    // Accent arabe isolé, tapé par erreur devant un mot français : certains téléphones l'affichent en carré vide.
+    .replace(/(?<![\u0600-\u06ff])[\u064b-\u0652]+/g, "")
     .replace(/[^\S\n]+/g, " ")
     .replace(/ ?\n\s*/g, "\n")
     .trim();

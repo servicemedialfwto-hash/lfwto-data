@@ -136,7 +136,7 @@ export function parseArticleDetail(html, id) {
 const MAX_ARTICLES = 150;
 
 /** À augmenter quand la lecture d'une fiche change : toutes les fiches gardées sont alors relues. */
-const DETAIL_FORMAT = 2;
+export const DETAIL_FORMAT = 3;
 
 /**
  * Lit les actualités, de la plus récente à la plus ancienne, et s'arrête dès qu'une page entière

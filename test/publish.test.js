@@ -7,7 +7,7 @@ import { test } from "node:test";
 
 import { syncInteractions } from "../src/lib/interactions.js";
 import { copyAdminContent, isoDate, isoTime, normalizeMatchOfWeek } from "../src/lib/admin-content.js";
-import { fetchArticleList, mergeArticles, needsDetail, parseArticleList } from "../src/lib/articles.js";
+import { DETAIL_FORMAT, fetchArticleList, mergeArticles, needsDetail, parseArticleList } from "../src/lib/articles.js";
 import { fetchText } from "../src/lib/http.js";
 import { contentHash, readPreviousBundle, siteHash } from "../src/lib/publish.js";
 
@@ -99,7 +99,7 @@ test("la lecture des actualités s'arrête à la première page déjà connue", 
 
 test("une fiche récente est relue après 6 heures, une ancienne jamais", () => {
   const now = Date.parse("2026-12-27T12:00:00Z");
-  const cached = { format: 2, blocks: [], fetchedAt: "2026-12-27T05:00:00Z" };
+  const cached = { format: DETAIL_FORMAT, blocks: [], fetchedAt: "2026-12-27T05:00:00Z" };
   assert.equal(needsDetail({ id: 1 }, undefined, { now, recent: false }), true);
   assert.equal(needsDetail({ id: 1 }, cached, { now, recent: true }), true);
   assert.equal(needsDetail({ id: 1 }, cached, { now, recent: false }), false);

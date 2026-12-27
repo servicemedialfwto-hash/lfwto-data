@@ -1,22 +1,9 @@
 {
- "claimed": {
-  "article:1266": {
-   "at": "2026-12-27T12:11:11.277Z",
-   "runId": "52106265116-1",
-   "covers": [
-    "article:1266"
-   ],
-   "message": {
-    "title": "Programmation des rencontres du Week-end 01-02/01/2027",
-    "body": "Nouvelle actualité · LFWTO",
-    "type": "article",
-    "id": "1266",
-    "ttl": 172800000
-   }
-  }
- },
+ "claimed": {},
  "schedules": {},
- "recent": [],
+ "recent": [
+  "2026-12-27T12:11:12.753Z"
+ ],
  "version": 2,
  "sent": {
   "article:1252": "2026-12-08T23:32:06.601Z",
@@ -116,6 +103,7 @@
   "schedule:6:U17:8": "2026-12-27T11:19:50.936Z",
   "schedule:6:U15:7": "2026-12-27T11:19:50.936Z",
   "schedule:6:U15:8": "2026-12-27T11:19:50.936Z",
-  "schedule:6:U13:9": "2026-12-27T11:19:50.936Z"
+  "schedule:6:U13:9": "2026-12-27T11:19:50.936Z",
+  "article:1266": "2026-12-27T12:11:12.753Z"
  }
 }

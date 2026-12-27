@@ -168,11 +168,16 @@ export async function fetchArticleList({
   // Un article connu, plus récent que ceux des pages lues mais absent de celles-ci, a été retiré du site.
   const oldest = read.map((article) => article.date).filter(Boolean).sort()[0] ?? "";
   const older = previous.filter((article) => !(String(article.date ?? "") > oldest));
-  return mergeArticles([...older, ...read]).slice(0, MAX_ARTICLES);
+
+  // Le site classe par heure de publication, que sa liste ne montre pas : pour un même jour, son ordre fait foi.
+  const order = new Map();
+  for (const { id } of [...read, ...previous]) if (!order.has(id)) order.set(id, order.size);
+  return mergeArticles([...older, ...read], order).slice(0, MAX_ARTICLES);
 }
 
 /** Un même article apparaît plusieurs fois (bandeau et liste) : les informations se complètent. */
-export function mergeArticles(articles) {
+export function mergeArticles(articles, order = new Map()) {
+  const rank = (article) => order.get(article.id) ?? order.size;
   const byId = new Map();
 
   for (const article of articles) {
@@ -188,7 +193,7 @@ export function mergeArticles(articles) {
 
   return [...byId.values()].sort(
     (left, right) =>
-      String(right.date ?? "").localeCompare(String(left.date ?? "")) || right.id - left.id,
+      String(right.date ?? "").localeCompare(String(left.date ?? "")) || rank(left) - rank(right) || right.id - left.id,
   );
 }
 

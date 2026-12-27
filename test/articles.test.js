@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
 
-import { DETAIL_FORMAT, articleBlocks, needsDetail } from "../src/lib/articles.js";
+import { DETAIL_FORMAT, articleBlocks, fetchArticleList, needsDetail } from "../src/lib/articles.js";
 import { stripTags } from "../src/lib/html.js";
 import { readTable } from "../src/lib/tables.js";
 
@@ -67,4 +67,19 @@ test("une fiche gardée est relue quand sa lecture a changé", () => {
   assert.equal(needsDetail({ id: 1 }, { blocks: [], fetchedAt: "2026-12-27T11:00:00Z" }, { now }), true);
   assert.equal(needsDetail({ id: 1 }, { format: DETAIL_FORMAT, fetchedAt: "2026-12-01T00:00:00Z" }, { now, recent: false }), false);
   assert.equal(needsDetail({ id: 1 }, { format: DETAIL_FORMAT, fetchedAt: "2026-12-27T01:00:00Z" }, { now, recent: true }), true);
+});
+
+test("pour un même jour, l'ordre du site officiel est gardé d'une collecte à l'autre", async () => {
+  const card = ([id, date]) => `<div class="card news-card"><a href="/fr/article/${id}"><h5 class="card-title">N${id}</h5></a><span>${date}</span></div>`;
+  const first = [[1266, "2026-12-27"], [1264, "2026-12-24"], [1265, "2026-12-24"], [1257, "2026-12-13"]];
+  const second = [[1255, "2026-12-13"], [1256, "2026-12-13"], [1254, "2026-12-10"]];
+  const load = async (page) => (page === 1 ? first.map(card).join("") + '<a href="?page=2&">2</a>' : second.map(card).join(""));
+  const expected = [1266, 1264, 1265, 1257, 1255, 1256, 1254];
+
+  const all = await fetchArticleList({ load });
+  assert.deepEqual(all.map(({ id }) => id), expected);
+
+  // La collecte légère ne relit que la première page : le reste garde sa place.
+  const again = await fetchArticleList({ previous: all, onlyLatest: true, load });
+  assert.deepEqual(again.map(({ id }) => id), expected);
 });

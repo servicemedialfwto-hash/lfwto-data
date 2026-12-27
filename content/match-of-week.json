@@ -1,5 +1,30 @@
 {
-  "updatedAt": "2026-12-27T12:00:00Z",
-  "published": false,
-  "matches": []
+    "updatedAt": "2026-12-27T17:19:12.861666Z",
+    "published": true,
+    "matches": [
+        {
+            "id": "match-278417",
+            "matchId": 278417,
+            "home": "US Sidi-Belloua",
+            "away": "FC Betrouna",
+            "homeLogo": "https://servicemedialfwto-hash.github.io/lfwto-data/data/img/d569ccdf3b1b16c6-160.webp",
+            "awayLogo": "https://servicemedialfwto-hash.github.io/lfwto-data/data/img/d646105816eca1a4-160.webp",
+            "category": "U20 · Groupe 2",
+            "date": "2026-12-28",
+            "time": "10:00",
+            "stadium": "Makouda"
+        },
+        {
+            "id": "match-277985",
+            "matchId": 277985,
+            "home": "US Sidi-Belloua",
+            "away": "FC Betrouna",
+            "homeLogo": "https://servicemedialfwto-hash.github.io/lfwto-data/data/img/d569ccdf3b1b16c6-160.webp",
+            "awayLogo": "https://servicemedialfwto-hash.github.io/lfwto-data/data/img/d646105816eca1a4-160.webp",
+            "category": "U17 · Groupe 2",
+            "date": "2026-12-28",
+            "time": "12:00",
+            "stadium": "Makouda"
+        }
+    ]
 }

@@ -1,4 +1,7 @@
 {
+ "claimed": {},
+ "schedules": {},
+ "recent": [],
  "version": 2,
  "sent": {
   "article:1252": "2026-12-08T23:32:06.601Z",
@@ -99,8 +102,5 @@
   "schedule:6:U15:7": "2026-12-27T11:19:50.936Z",
   "schedule:6:U15:8": "2026-12-27T11:19:50.936Z",
   "schedule:6:U13:9": "2026-12-27T11:19:50.936Z"
- },
- "claimed": {},
- "schedules": {},
- "recent": []
+ }
 }

@@ -30,6 +30,7 @@ const TERRITORY_PATH = path.join(CONTENT_DIR, "territory.json");
 
 const RECENT_ARTICLES = 8;
 const IMAGE_BUDGET_MS = 120_000;
+const COLLECT_BUDGET_MS = 100_000;
 
 const readJson = (file) => fs.readFile(file, "utf8").then(JSON.parse).catch(() => null);
 
@@ -48,15 +49,20 @@ const SOURCES = {
  * Collecte complète (toutes les 30 minutes) : tout le site officiel.
  * Collecte légère (toutes les 5 minutes, SYNC_SCOPE=light) : actualités, vidéos, contenus d'ADMIN et
  * divisions qui jouent en ce moment, pour ne pas surcharger le site de la Ligue.
+ * Publication d'ADMIN (SYNC_SCOPE=content) : aucun site n'est relu, elle paraît sans attendre.
  */
 async function main() {
   const startedAt = Date.now();
   const images = await openImages({ outputDir: OUTPUT_DIR, manifestPath: IMAGES_PATH });
   const previous = images.restore(await readPreviousBundle(path.join(OUTPUT_DIR, "bundle.json")));
-  const full = !previous || process.env.SYNC_SCOPE !== "light";
-  console.log(`Collecte ${full ? "complete" : "legere"}, version connue: ${previous?.generatedAt ?? "aucune"}`);
+  const scope = previous && ["light", "content"].includes(process.env.SYNC_SCOPE) ? process.env.SYNC_SCOPE : "full";
+  const full = scope === "full";
+  console.log(`Collecte ${scope}, version connue: ${previous?.generatedAt ?? "aucune"}`);
 
-  const { bundle: collected, staleSources } = await collect({ previous, full, sources: SOURCES });
+  const { bundle: collected, staleSources } =
+    scope === "content"
+      ? { bundle: previous, staleSources: [] }
+      : await collect({ previous, full, sources: SOURCES, budgetMs: COLLECT_BUDGET_MS });
 
   const { errors, warnings } = validateBundle(collected, previous);
   for (const warning of warnings) console.warn(`ATTENTION: ${warning}`);

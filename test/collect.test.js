@@ -100,3 +100,42 @@ test("une collecte tronquée de la même saison est refusée", async () => {
   const before = { ...bundle, matches: Array.from({ length: 10 }, (_, id) => ({ ...bundle.matches[0], id: id + 1 })) };
   assert.match(validateBundle(bundle, before).errors.join(), /matches: 2 au lieu de 10/);
 });
+
+test("un site trop lent garde ce qui n'a pas pu être relu à temps", async () => {
+  const first = await collect({ previous: null, full: true, sources: working, now: NOW });
+
+  let time = 0;
+  const slow = Object.fromEntries(
+    Object.entries(working).map(([name, load]) => [name, async (...args) => ((time += 40), load(...args))]),
+  );
+  calls.length = 0;
+  const { bundle, staleSources } = await collect({
+    previous: first.bundle, full: true, sources: slow, now: NOW, budgetMs: 180, clock: () => time,
+  });
+
+  assert.equal(calls.length, 1, "une seule division relue dans le temps imparti");
+  assert.ok(staleSources.includes("Documents"));
+  assert.ok(!staleSources.includes("YouTube") && !staleSources.includes("Actualites"));
+  assert.deepEqual(bundle.matches, first.bundle.matches);
+  assert.deepEqual(bundle.articles.map((article) => article.id), [5]);
+});
+
+test("sans version connue, le temps imparti ne fait rien perdre", async () => {
+  let time = 0;
+  const { bundle, staleSources } = await collect({
+    previous: null, full: true, sources: working, now: NOW, budgetMs: 1, clock: () => (time += 10),
+  });
+  assert.deepEqual([bundle.matches.length, staleSources.length], [2, 0]);
+});
+
+test("chaque collecte commence par une autre division, sans changer leur ordre", async () => {
+  const starts = [];
+  for (const turn of [0, 1]) {
+    calls.length = 0;
+    const { bundle } = await collect({ previous: null, full: true, sources: working, now: NOW + turn * 30 * 60_000 });
+    starts.push(calls[0]);
+    assert.deepEqual(bundle.divisions.map((division) => division.id), [1, 2]);
+    assert.deepEqual(bundle.matches.map((match) => match.divisionId), [1, 2]);
+  }
+  assert.deepEqual(new Set(starts), new Set([1, 2]));
+});

@@ -3,6 +3,8 @@ import { buildRounds, categoryOf, groupNumberOf, normalizeMatch, normalizeRankin
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
+/** Premier entre 1 et 20 : quelques collectes suffisent à commencer par chacune des divisions. */
+const ROTATION = 7;
 
 /**
  * Assemble les données officielles.
@@ -11,13 +13,23 @@ const HOUR = 60 * MINUTE;
  *                 qui jouent en ce moment ; le reste vient de `previous`.
  * @param previous dernière version publiée. Une source en panne garde ses dernières données valides.
  * @param sources  fonctions de lecture des sites officiels.
+ * @param budgetMs au-delà, ce qui n'est pas encore relu garde sa dernière version : quand le site de la
+ *                 Ligue est très lent, la collecte ne doit pas retenir les publications d'ADMIN.
  */
-export async function collect({ previous, full, sources, now = Date.now() }) {
+export async function collect({ previous, full, sources, now = Date.now(), budgetMs = Infinity, clock = Date.now }) {
+  const deadline = clock() + budgetMs;
   const staleSources = [];
 
-  const keep = async (label, fallback, load, refresh = full) => {
+  /** `missing` : la valeur connue est vide, la source est donc lue dans tous les cas. */
+  const keep = async (label, fallback, load, { refresh = full, missing = false } = {}) => {
     const known = fallback !== null && fallback !== undefined;
-    if (!refresh && known) return fallback;
+    if (known && !missing) {
+      if (!refresh) return fallback;
+      if (clock() > deadline) {
+        staleSources.push(label);
+        return fallback;
+      }
+    }
     try {
       return await load();
     } catch (error) {
@@ -27,6 +39,17 @@ export async function collect({ previous, full, sources, now = Date.now() }) {
       return fallback;
     }
   };
+
+  // Ce qui change le plus vite d'abord : un site lent ne doit retarder ni un direct ni une actualité.
+  const youtube = await keep("YouTube", previous?.youtube, () => sources.youtube(previous?.youtube), {
+    refresh: true,
+  });
+  const articles = await keep(
+    "Actualites",
+    previous?.articles?.map(({ hasDetail, ...article }) => article),
+    () => sources.articles({ previous: previous?.articles ?? [], onlyLatest: !full }),
+    { refresh: true },
+  );
 
   const season = await keep("Saison", previous?.season, sources.season);
   // Les données d'une autre saison ne peuvent pas remplacer celles qui manquent.
@@ -40,7 +63,13 @@ export async function collect({ previous, full, sources, now = Date.now() }) {
     groupNumber: groupNumberOf(name),
   }));
 
-  const collected = await mapLimit(divisions, 4, async (division) => {
+  // Chaque collecte commence par une division différente : si le temps manque, ce n'est jamais aux mêmes.
+  const turn = Math.floor(now / (30 * MINUTE)) * ROTATION;
+  const order = divisions.map((_, index) => (index + turn) % divisions.length);
+  const collected = new Array(divisions.length);
+
+  await mapLimit(order, 4, async (index) => {
+    const division = divisions[index];
     const knownMatches = base?.matches.filter((match) => match.divisionId === division.id) ?? [];
     const knownRanking = base?.rankings?.[division.id] ?? null;
     const refresh = full || knownMatches.some((match) => isBeingPlayed(match, now));
@@ -50,27 +79,20 @@ export async function collect({ previous, full, sources, now = Date.now() }) {
       `Matchs ${division.name}`,
       knownMatches,
       async () => (await sources.matches(season.id, division.id)).map((raw) => normalizeMatch(raw, division, now)),
-      refresh || knownMatches.length === 0,
+      { refresh, missing: knownMatches.length === 0 },
     );
     const ranking = await keep(
       `Classement ${division.name}`,
       knownRanking ?? { divisionId: division.id, divisionName: division.name, round: null, rounds: [], rows: [] },
       async () => normalizeRanking(await sources.ranking(season.id, division.id), division),
-      refresh || knownRanking === null,
+      { refresh, missing: knownRanking === null },
     );
 
     division.rounds = buildRounds(matches, ranking.rounds);
     // La catégorie est recalculée : une correction s'applique aussi aux matchs repris tels quels.
-    return { division, matches: matches.map((match) => ({ ...match, category: division.category })), ranking };
+    collected[index] = { division, matches: matches.map((match) => ({ ...match, category: division.category })), ranking };
   });
 
-  const youtube = await keep("YouTube", previous?.youtube, () => sources.youtube(previous?.youtube), true);
-  const articles = await keep(
-    "Actualites",
-    previous?.articles?.map(({ hasDetail, ...article }) => article),
-    () => sources.articles({ previous: previous?.articles ?? [], onlyLatest: !full }),
-    true,
-  );
   const documents = await keep("Documents", base?.documents, () => sources.documents(season.id));
   const designations = await keep("Designations", base?.designations, () =>
     sources.designations(season.id, divisions, base?.designations),

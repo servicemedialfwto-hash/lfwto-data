@@ -63,14 +63,10 @@ jobs:
       - name: Choisir la collecte
         id: scope
         env:
-          REQUESTED: ${{ inputs.scope || 'full' }}
+          REQUESTED: ${{ inputs.scope }}
           RESTORED: ${{ steps.cache.outputs.cache-matched-key }}
-        run: |
-          if [ "$REQUESTED" = "light" ] && [ -n "$RESTORED" ]; then
-            echo "value=light" >> "$GITHUB_OUTPUT"
-          else
-            echo "value=full" >> "$GITHUB_OUTPUT"
-          fi
+          BEFORE: ${{ github.event.before }}
+        run: bash scripts/scope.sh >> "$GITHUB_OUTPUT"
 
       - name: Install PDF renderer
         if: steps.scope.outputs.value == 'full'

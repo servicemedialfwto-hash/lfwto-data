@@ -76,6 +76,11 @@ jobs:
         if: steps.scope.outputs.value == 'full'
         run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
 
+      # Outil des copies légères des images, inutile à une collecte légère.
+      - name: Installer l'outil d'images
+        if: steps.scope.outputs.value == 'full'
+        run: npm ci --no-audit --no-fund
+
       - name: Collect official data
         id: sync
         run: node src/sync.js

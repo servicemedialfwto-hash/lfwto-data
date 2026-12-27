@@ -1,0 +1,40 @@
+name: Clubs et joueurs
+
+# Fiches lues lentement, à part de la collecte principale : le site officiel met parfois 30 secondes
+# par page. La collecte suivante publie ce qui a été enregistré ici.
+on:
+  schedule:
+    - cron: "23 3,9,15,21 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: clubs
+  cancel-in-progress: false
+
+jobs:
+  clubs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 20
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Identité du robot
+        run: |
+          git config user.name "LFWTO Bot"
+          git config user.email "servicemedialfwto@gmail.com"
+
+      - name: Lire les fiches officielles
+        run: node src/clubs.js
+
+      - name: Enregistrer
+        run: bash scripts/push.sh "Clubs et joueurs"

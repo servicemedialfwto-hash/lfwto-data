@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
+import { syncInteractions } from "../src/lib/interactions.js";
 import { copyAdminContent, isoDate, isoTime, normalizeMatchOfWeek } from "../src/lib/admin-content.js";
 import { fetchArticleList, mergeArticles, needsDetail, parseArticleList } from "../src/lib/articles.js";
 import { fetchText } from "../src/lib/http.js";
@@ -127,4 +128,17 @@ test("un site injoignable est vite abandonné au lieu d'être harcelé", async (
   const url = `http://127.0.0.1:${server.address().port}/`;
   for (let index = 0; index < 20; index += 1) await assert.rejects(fetchText(url, { tries: 1 }));
   assert.equal(hits, 4);
+});
+
+test("les votes sont recopiés, et une panne du serveur garde la copie précédente", async () => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), "lfwto-"));
+  const saved = () => fs.readFile(path.join(directory, "interactions.json"), "utf8").then(JSON.parse);
+  const content = { polls: [{ id: "vote-1" }], likes: { "article:1": 3 } };
+  await syncInteractions(directory, { load: async () => ({ ...content, secret: "non recopié" }) });
+  assert.deepEqual(await saved(), content);
+
+  for (const load of [async () => { throw new Error("panne"); }, async () => ({ error: "maintenance" })]) {
+    await assert.rejects(syncInteractions(directory, { load }));
+    assert.deepEqual(await saved(), content);
+  }
 });

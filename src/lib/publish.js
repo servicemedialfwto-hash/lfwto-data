@@ -39,6 +39,10 @@ export function contentHash(bundle) {
   return sha256(JSON.stringify(content));
 }
 
+export async function fileHash(file) {
+  return sha256(await fs.readFile(file));
+}
+
 /**
  * Empreinte de tout ce qui est publié. Les fichiers qui portent une date de génération sont
  * représentés par leur contenu utile, sinon chaque passage semblerait apporter du nouveau.

@@ -46,6 +46,8 @@ function channel(live, lives, videos, liveKnown) {
 
 const watchUrl = (id) => `https://www.youtube.com/watch?v=${id}`;
 const defaultThumbnail = (id) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+/** Écriture unique des dates : les anciens Android ne lisent pas « +00:00 ». */
+const isoDate = (value) => (Number.isFinite(Date.parse(value ?? "")) ? new Date(value).toISOString() : null);
 const newestFirst = (left, right) => String(right.published ?? "").localeCompare(String(left.published ?? ""));
 
 // --- API officielle ---------------------------------------------------------------------------
@@ -105,7 +107,7 @@ export function fromApiItems(items) {
     videos.push({
       id: item.id,
       title: snippet.title,
-      published: stream?.actualStartTime ?? snippet.publishedAt ?? null,
+      published: isoDate(stream?.actualStartTime ?? snippet.publishedAt),
       thumbnail: snippet.thumbnails?.high?.url ?? defaultThumbnail(item.id),
       url: watchUrl(item.id),
       kind: stream ? "replay" : "video",
@@ -161,7 +163,7 @@ export function parseFeed(xml) {
       return {
         id,
         title,
-        published: tag(entry, "published"),
+        published: isoDate(tag(entry, "published")),
         thumbnail: entry.match(/<media:thumbnail[^>]*url="([^"]+)"/)?.[1] ?? defaultThumbnail(id),
         url: watchUrl(id),
         // Le flux ne dit pas si une vidéo vient d'un direct ; la Ligue l'écrit dans ses titres.

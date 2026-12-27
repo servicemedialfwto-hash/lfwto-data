@@ -4,11 +4,15 @@ import { fileURLToPath } from "node:url";
 
 import { copyAdminContent } from "./lib/admin-content.js";
 import { fetchArticleDetail, fetchArticleList, needsDetail } from "./lib/articles.js";
+import { readClubCache } from "./lib/club-cache.js";
+import { buildClubFiles, writeClubFiles } from "./lib/club-files.js";
 import { collect } from "./lib/collect.js";
 import { syncGoogleDocs } from "./lib/google-docs.js";
 import { mapLimit } from "./lib/http.js";
+import { openImages } from "./lib/images.js";
+import { syncInteractions } from "./lib/interactions.js";
 import { fetchOfficialDocuments } from "./lib/official-documents.js";
-import { contentHash, readPreviousBundle, readPublishedMeta, siteHash } from "./lib/publish.js";
+import { contentHash, fileHash, readPreviousBundle, readPublishedMeta, siteHash } from "./lib/publish.js";
 import { fetchDesignations } from "./lib/referees.js";
 import { discoverSeason, fetchDivisions, fetchMatches, fetchRanking } from "./lib/site.js";
 import { validateBundle } from "./lib/validate.js";
@@ -19,8 +23,15 @@ const OUTPUT_DIR = path.join(ROOT, "public", "data");
 const ARTICLES_DIR = path.join(OUTPUT_DIR, "articles");
 const CONTENT_DIR = path.join(ROOT, "content");
 const ARTICLE_CACHE_PATH = path.join(ROOT, "cache", "articles.json");
+const CLUB_CACHE_PATH = path.join(ROOT, "cache", "clubs.json");
+const HISTORY_PATH = path.join(ROOT, "cache", "history.json");
+const IMAGES_PATH = path.join(ROOT, "cache", "images.json");
+const TERRITORY_PATH = path.join(CONTENT_DIR, "territory.json");
 
 const RECENT_ARTICLES = 8;
+const IMAGE_BUDGET_MS = 120_000;
+
+const readJson = (file) => fs.readFile(file, "utf8").then(JSON.parse).catch(() => null);
 
 const SOURCES = {
   season: discoverSeason,
@@ -40,13 +51,14 @@ const SOURCES = {
  */
 async function main() {
   const startedAt = Date.now();
-  const previous = await readPreviousBundle(path.join(OUTPUT_DIR, "bundle.json"));
+  const images = await openImages({ outputDir: OUTPUT_DIR, manifestPath: IMAGES_PATH });
+  const previous = images.restore(await readPreviousBundle(path.join(OUTPUT_DIR, "bundle.json")));
   const full = !previous || process.env.SYNC_SCOPE !== "light";
   console.log(`Collecte ${full ? "complete" : "legere"}, version connue: ${previous?.generatedAt ?? "aucune"}`);
 
-  const { bundle, staleSources } = await collect({ previous, full, sources: SOURCES });
+  const { bundle: collected, staleSources } = await collect({ previous, full, sources: SOURCES });
 
-  const { errors, warnings } = validateBundle(bundle, previous);
+  const { errors, warnings } = validateBundle(collected, previous);
   for (const warning of warnings) console.warn(`ATTENTION: ${warning}`);
   if (errors.length > 0) {
     for (const error of errors) console.error(`ERREUR: ${error}`);
@@ -54,10 +66,35 @@ async function main() {
   }
 
   await fs.mkdir(OUTPUT_DIR, { recursive: true });
-  bundle.articles = await writeArticles(bundle.articles, full);
+  const details = await readArticles(collected.articles, full);
+  collected.articles = collected.articles.map((article) => ({ ...article, hasDetail: details.has(article.id) }));
+  const clubFiles = buildClubFiles({
+    bundle: collected,
+    territory: await readJson(TERRITORY_PATH),
+    cache: await readClubCache(CLUB_CACHE_PATH),
+    history: await readJson(HISTORY_PATH),
+  });
+
+  if (full) {
+    // Les logos d'abord : ils sont sur tous les écrans.
+    const everything = [clubFiles.clubs, collected.matches, collected.articles, clubFiles.players, [...details.values()]];
+    const { created, missing } = await images.mirror(everything, { budgetMs: IMAGE_BUDGET_MS });
+    console.log(`Images: ${created} copie(s) creee(s), ${missing} en attente`);
+  }
+
+  const bundle = images.apply(collected);
+  await writeArticles(images.apply([...details.values()]));
+  await writeClubFiles(OUTPUT_DIR, {
+    clubs: images.apply(clubFiles.clubs),
+    players: images.apply(clubFiles.players),
+    details: clubFiles.details,
+  });
   await copyAdminContent(CONTENT_DIR, OUTPUT_DIR);
   await syncGoogleDocs({ refresh: full }).catch((error) => {
     console.warn(`Documents Google indisponibles: ${error.message}`);
+  });
+  await syncInteractions(OUTPUT_DIR).catch((error) => {
+    console.warn(`Votes et J'aime: copie precedente conservee (${error.message})`);
   });
   await fs.writeFile(path.join(OUTPUT_DIR, "bundle.json"), JSON.stringify(bundle));
 
@@ -84,6 +121,13 @@ async function main() {
     bulletins: documents.bulletins.length,
     disciplineDocuments: documents.discipline.length,
     designations: designations.filter((entry) => entry.matches.some((match) => match.officials.length > 0)).length,
+    clubs: clubFiles.clubs.clubs.length,
+    players: clubFiles.players.players.length,
+    // L'application ne retélécharge un fichier que si son empreinte change.
+    files: {
+      "clubs.json": await fileHash(path.join(OUTPUT_DIR, "clubs.json")),
+      "players.json": await fileHash(path.join(OUTPUT_DIR, "players.json")),
+    },
     staleSources,
     warnings,
     hash,
@@ -100,8 +144,8 @@ async function main() {
   if (process.env.GITHUB_OUTPUT) await fs.appendFile(process.env.GITHUB_OUTPUT, `changed=${changed}\n`);
 }
 
-/** Écrit la fiche complète de chaque article, en relisant les nouveaux et les plus récents. */
-async function writeArticles(articles, full) {
+/** Fiche complète de chaque article ; les nouveaux et les plus récents sont relus. */
+async function readArticles(articles, full) {
   const cache = await fs.readFile(ARTICLE_CACHE_PATH, "utf8").then(JSON.parse).catch(() => ({}));
   const now = Date.now();
   const outdated = articles.filter((article, index) =>
@@ -122,17 +166,21 @@ async function writeArticles(articles, full) {
     await fs.writeFile(ARTICLE_CACHE_PATH, JSON.stringify(cache));
   }
 
-  await fs.mkdir(ARTICLES_DIR, { recursive: true });
-  await Promise.all(
+  return new Map(
     articles
       .filter((article) => cache[article.id])
       .map((article) => {
         const { fetchedAt, ...detail } = cache[article.id];
-        return fs.writeFile(path.join(ARTICLES_DIR, `${article.id}.json`), JSON.stringify(detail));
+        return [article.id, detail];
       }),
   );
+}
 
-  return articles.map((article) => ({ ...article, hasDetail: Boolean(cache[article.id]) }));
+async function writeArticles(details) {
+  await fs.mkdir(ARTICLES_DIR, { recursive: true });
+  await Promise.all(
+    details.map((detail) => fs.writeFile(path.join(ARTICLES_DIR, `${detail.id}.json`), JSON.stringify(detail))),
+  );
 }
 
 main().catch((error) => {

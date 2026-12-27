@@ -1,0 +1,164 @@
+{
+  "season": "2026/2027",
+  "communes": [
+    {"id": "tizi-ouzou", "name": "Tizi-Ouzou", "clubs": [
+      {"id": 674, "name": "JS Kabylie", "categories": ["U15", "U13", "U11"]},
+      {"id": 793, "name": "Jeunesse Sportive Boukhalfa", "categories": ["Honneur", "U20", "U17", "U15"]},
+      {"id": 1149, "name": "Racing Club Betrouna", "categories": ["Honneur", "U20", "U17", "U15"]},
+      {"id": 1142, "name": "Club Sportif Ihasnaouene", "categories": ["Honneur", "U20", "U17", "U15"]},
+      {"id": 1189, "name": "Football Club Betrouna", "categories": ["U20", "U17", "U15"]},
+      {"id": 1155, "name": "Olympique Timizart-Loghbar", "categories": ["U20", "U17", "U15"]},
+      {"id": 1200, "name": "Union Sportive Bouhinoun", "categories": ["U20", "U17", "U15"]},
+      {"id": 1141, "name": "Union Sportive Sidi-Belloua", "categories": ["U20", "U17", "U15"]},
+      {"id": 1980, "name": "ABC Foot", "categories": ["U13"]},
+      {"id": 1814, "name": "Canaris Foot (EFCTO)", "categories": ["U13"]},
+      {"id": 1825, "name": "TASUTA (EFTTO)", "categories": ["U13"]},
+      {"id": 1846, "name": "Fennecs Foot", "categories": ["U13"]},
+      {"id": 3262, "name": "ESSM (Sikh ou Meddour)", "categories": ["U13"]},
+      {"id": 1813, "name": "Amis du Sport Kabylie (ADSK)", "categories": ["U13"]}
+    ]},
+    {"id": "boudjima", "name": "Boudjima", "clubs": [
+      {"id": 1146, "name": "AC Boudjima", "categories": ["Honneur", "U13"]}
+    ]},
+    {"id": "ait-bouaddou", "name": "Aït-Bouaddou", "clubs": [
+      {"id": 1150, "name": "AS Aït-Bouaddou", "categories": ["Honneur", "U13"]}
+    ]},
+    {"id": "draa-el-mizan", "name": "Draâ-El-Mizan", "clubs": [
+      {"id": 1067, "name": "Étoile Draâ-El-Mizan (EDEM)", "categories": ["U20", "U17", "U15"]},
+      {"id": 1837, "name": "Olympique Draâ-El-Mizan", "categories": ["U13", "U11"]},
+      {"id": 1818, "name": "ABC Foot Draâ-El-Mizan", "categories": ["U13", "U11"]}
+    ]},
+    {"id": "ouacifs", "name": "Ouacifs", "clubs": [
+      {"id": 799, "name": "Jeunesse Sportive Commune Ouacifs", "categories": ["U13"]},
+      {"id": 4358, "name": "UF Ouacifs", "categories": ["U13"]}
+    ]},
+    {"id": "tizi-rached", "name": "Tizi-Rached", "clubs": [
+      {"id": 1132, "name": "Olympique Tizi-Rached", "categories": ["Honneur", "U20", "U17", "U15"]},
+      {"id": 1181, "name": "Marena Football Club", "categories": ["U20", "U17", "U15", "U13"]}
+    ]},
+    {"id": "draa-ben-khedda", "name": "Draâ-Ben-Khedda", "clubs": [
+      {"id": 817, "name": "Union Sportive Madinet Draâ-Ben-Khedda", "categories": ["U13"]},
+      {"id": 4107, "name": "Espérance Sportive Mouldiouene (ESMDBK)", "categories": ["U20", "U17", "U15", "U13"]},
+      {"id": 2162, "name": "Lionceaux Sébaou Draâ-Ben-Khedda (LSDBK)", "categories": ["U15", "U13"]},
+      {"id": 3334, "name": "Academy Club Draâ-Ben-Khedda (ACD.BK)", "categories": ["U13"]}
+    ]},
+    {"id": "azeffoun", "name": "Azeffoun", "clubs": [
+      {"id": 782, "name": "Espérance Sportive Azeffoun", "categories": ["Honneur", "U20", "U17", "U15"]},
+      {"id": 900001, "name": "Association Sportive M’latta", "categories": [], "official": false, "toConfirm": []}
+    ]},
+    {"id": "tigzirt", "name": "Tigzirt", "clubs": [
+      {"id": 3347, "name": "Espérance Sportive Tigzirt", "categories": ["U20", "U17", "U15", "U13"]}
+    ]},
+    {"id": "iflissen", "name": "Iflissen", "clubs": [
+      {"id": 3624, "name": "Maritime Club Iflissen", "categories": ["Honneur", "U20", "U17", "U15", "U13"]}
+    ]},
+    {"id": "freha", "name": "Freha", "clubs": [
+      {"id": 767, "name": "Club Amazigh Freha (CAF)", "categories": ["Honneur", "U20", "U17", "U15"]},
+      {"id": 1154, "name": "Jeunesse Sportive Tala-T’gana", "categories": ["Honneur", "U20", "U17", "U15"]},
+      {"id": 3783, "name": "Étoile Sportive Freha (ESF)", "categories": ["U13", "U11"]},
+      {"id": 4355, "name": "Titanic Club Sportif Freha (TCSF)", "categories": ["U13"]}
+    ]},
+    {"id": "aghribs", "name": "Aghribs", "clubs": []},
+    {"id": "yakourene", "name": "Yakourene", "clubs": []},
+    {"id": "makouda", "name": "Makouda", "clubs": [
+      {"id": 1156, "name": "Olympique Makouda", "categories": ["U20", "U17", "U15", "U13"]},
+      {"id": 2159, "name": "Association Sportive Makouda", "categories": ["U20", "U17", "U15", "U13", "U11"]},
+      {"id": 1822, "name": "Jeunesse Sportive Attouche", "categories": [], "toConfirm": ["U20", "U17", "U15"]}
+    ]},
+    {"id": "assi-youcef", "name": "Assi-Youcef", "clubs": [
+      {"id": 1095, "name": "Union Sportive Assi-Youcef", "categories": ["U20", "U17", "U15", "U13"]}
+    ]},
+    {"id": "ouadhias", "name": "Ouadhias", "clubs": [
+      {"id": 1840, "name": "Jeunes Talents Ouadhias", "categories": ["Honneur", "U20", "U17", "U15", "U13"]},
+      {"id": 4377, "name": "ES Agouni-Gueghrane", "categories": ["U13"]}
+    ]},
+    {"id": "boghni", "name": "Boghni", "clubs": [
+      {"id": 3897, "name": "Association Sportive Boghni", "categories": ["U13"]},
+      {"id": 3879, "name": "Athletic Club Boghni", "categories": ["U13"]},
+      {"id": 3488, "name": "Étoile Sportive Ath Mendes", "categories": ["U11"]}
+    ]},
+    {"id": "ath-yani", "name": "Ath-Yani", "clubs": []},
+    {"id": "ain-el-hammam", "name": "Aïn-El-Hammam", "clubs": [
+      {"id": 3877, "name": "Étoile Sportive Taourirt-Amrane", "categories": ["U20", "U17", "U15", "U13", "U11"]}
+    ]},
+    {"id": "abi-youcef", "name": "Abi-Youcef", "clubs": []},
+    {"id": "iferhounene", "name": "Iferhounene", "clubs": [
+      {"id": 2161, "name": "Association Sportive Assirem", "categories": [], "toConfirm": ["U13"]}
+    ]},
+    {"id": "tadmait", "name": "Tadmait", "clubs": [
+      {"id": 3574, "name": "Jeunes Footballeurs Tadmait", "categories": ["U20", "U17", "U15"]},
+      {"id": 1849, "name": "Athletic Club Tadmait", "categories": ["U13"]}
+    ]},
+    {"id": "tizi-gheniff", "name": "Tizi-Gheniff", "clubs": [
+      {"id": 1084, "name": "Jeunes Talents Tizi-Ghenif", "categories": ["U20", "U17", "U15", "U13"]},
+      {"id": 1152, "name": "Olympique Tizi-Gheniff", "categories": ["U13", "U11"]}
+    ]},
+    {"id": "azazga", "name": "Azazga", "clubs": [
+      {"id": 792, "name": "Jeunesse Sportive Azazga", "categories": [], "toConfirm": ["U20", "U17", "U15", "U13"]},
+      {"id": 1165, "name": "Olympique Cheurfa Azazga", "categories": ["U20", "U17", "U15", "U13"]},
+      {"id": 1831, "name": "Jeunesse Sportive Taddart Azazga", "categories": ["U20", "U17", "U15", "U13"]},
+      {"id": 1810, "name": "Azazga Sport Academy", "categories": ["U13"]},
+      {"id": 4281, "name": "Azazga FC", "categories": ["U13"]}
+    ]},
+    {"id": "ait-aissa-mimoun", "name": "Aït-Aïssa-Mimoun", "clubs": [
+      {"id": 1378, "name": "Union Sportive Kabylie Aït-Aïssa-Mimoun", "categories": ["U20", "U17", "U15", "U13"]}
+    ]},
+    {"id": "mekla", "name": "Mekla", "clubs": [
+      {"id": 1203, "name": "Chabab Riadhi Baladiat Mekla", "categories": ["Honneur", "U20", "U17", "U15", "U13"]},
+      {"id": 1167, "name": "Union Sportive Djemaa-Saharidj", "categories": ["Honneur", "U20", "U17", "U15", "U13"]},
+      {"id": 1137, "name": "Olympique Sportif Djemaa-Saharidj", "categories": ["U13", "U11"]},
+      {"id": 4157, "name": "Elite Mekla", "categories": ["U13"]}
+    ]},
+    {"id": "illoula-oumalou", "name": "Illoula-Oumalou", "clubs": [
+      {"id": 1191, "name": "Renaissance Sportive Illoula-Oumalou", "categories": ["U20", "U17", "U15", "U13"]}
+    ]},
+    {"id": "beni-douala", "name": "Beni-Douala", "clubs": [
+      {"id": 1820, "name": "Association Sportive Ath-Douala", "categories": ["U20", "U17", "U15", "U13", "U11"]},
+      {"id": 2912, "name": "Espérance Sportive Beni-Douala", "categories": ["U20", "U17", "U15", "U13", "U11"]}
+    ]},
+    {"id": "ait-mahmoud", "name": "Aït-Mahmoud", "clubs": [
+      {"id": 1083, "name": "Kabylie Club Taguemount Azouz", "categories": ["U20", "U17", "U15"]}
+    ]},
+    {"id": "larbaa-nath-iraten", "name": "Larbaa-Nath-Iraten", "clubs": [
+      {"id": 1072, "name": "Entente Nath-Yiraten", "categories": ["U13"]},
+      {"id": 3280, "name": "Jeunesse Sportive Larbaa", "categories": ["U13"]}
+    ]},
+    {"id": "ait-aggouacha", "name": "Aït-Aggouacha", "clubs": [
+      {"id": 3243, "name": "Jeunesse Sportive Aït-Aggouacha", "categories": ["U13"]}
+    ]},
+    {"id": "sidi-naamane", "name": "Sidi-Naamane", "clubs": [
+      {"id": 3790, "name": "Jeunesse Sportive Sidi-Naamane", "categories": ["U20", "U17", "U15"]},
+      {"id": 1824, "name": "Association Sportive Draâ-Khelifa (ASDK)", "categories": ["U13"]}
+    ]},
+    {"id": "ain-zaouia", "name": "Aïn-Zaouia", "clubs": [
+      {"id": 1839, "name": "AZ Sport Aïn-Zaouia", "categories": ["U13"]}
+    ]},
+    {"id": "frikat", "name": "Frikat", "clubs": [
+      {"id": 1823, "name": "Union Sportive Kalous-Melaial", "categories": [], "toConfirm": ["U13"]}
+    ]},
+    {"id": "ouaguenoun", "name": "Ouaguenoun", "clubs": [
+      {"id": 3489, "name": "École de Football ISEGMI Tamda", "categories": ["U13"]},
+      {"id": 765, "name": "Association Sportive Communale Ouaguenoun (ASCO)", "categories": ["U13"]}
+    ]},
+    {"id": "tizi-ntlata", "name": "Tizi-N’Tlata", "clubs": [
+      {"id": 3417, "name": "Espérance Sportive Aït Abdelmoumene", "categories": ["U13", "U11"]}
+    ]},
+    {"id": "timizart", "name": "Timizart", "clubs": [
+      {"id": 1201, "name": "Union Sportive Timizart", "categories": ["U13", "U11"]}
+    ]},
+    {"id": "tirmitine", "name": "Tirmitine", "clubs": [
+      {"id": 3503, "name": "École Sportive Tirmitine Assirem (ESTA)", "categories": ["U20", "U17", "U15"]}
+    ]},
+    {"id": "beni-zmenzer", "name": "Beni-Zmenzer", "clubs": []},
+    {"id": "bouzeguene", "name": "Bouzeguene", "clubs": [
+      {"id": 4390, "name": "Union Sportive Ibouyesfen Bouzeguene", "categories": [], "toConfirm": ["U11"]}
+    ]},
+    {"id": "beni-aissi", "name": "Beni-Aissi", "clubs": [
+      {"id": 3770, "name": "Étoile Sportive Ath Aissi", "categories": ["U13"]}
+    ]},
+    {"id": "ait-yahia-moussa", "name": "Aït-Yahia-Moussa", "clubs": [
+      {"id": 3689, "name": "Athletic Club Aït-Yahia-Moussa", "categories": ["U20", "U17", "U15", "U13", "U11"]},
+      {"id": 4425, "name": "Olympique Club Aït-Yahia-Moussa", "categories": [], "toConfirm": ["U11"]}
+    ]}
+  ]
+}

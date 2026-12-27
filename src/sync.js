@@ -170,7 +170,7 @@ async function readArticles(articles, full) {
     articles
       .filter((article) => cache[article.id])
       .map((article) => {
-        const { fetchedAt, ...detail } = cache[article.id];
+        const { fetchedAt, format, ...detail } = cache[article.id];
         return [article.id, detail];
       }),
   );

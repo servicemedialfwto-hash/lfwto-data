@@ -1,4 +1,4 @@
-import { decodeEntities } from "./articles.js";
+import { decodeEntities } from "./html.js";
 import { fetchText } from "./http.js";
 import { SITE } from "./site.js";
 

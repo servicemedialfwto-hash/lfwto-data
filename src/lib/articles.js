@@ -1,69 +1,7 @@
+import { linksIn, stripTags } from "./html.js";
 import { fetchText } from "./http.js";
 import { SITE, absoluteUrl } from "./site.js";
-
-const ENTITIES = {
-  amp: "&",
-  quot: '"',
-  apos: "'",
-  lt: "<",
-  gt: ">",
-  nbsp: " ",
-  eacute: "é",
-  Eacute: "É",
-  egrave: "è",
-  Egrave: "È",
-  ecirc: "ê",
-  Ecirc: "Ê",
-  agrave: "à",
-  Agrave: "À",
-  acirc: "â",
-  Acirc: "Â",
-  ccedil: "ç",
-  Ccedil: "Ç",
-  ocirc: "ô",
-  Ocirc: "Ô",
-  ugrave: "ù",
-  Ugrave: "Ù",
-  icirc: "î",
-  Icirc: "Î",
-  iuml: "ï",
-  Iuml: "Ï",
-  euml: "ë",
-  uuml: "ü",
-  oelig: "œ",
-  aelig: "æ",
-  ndash: "–",
-  mdash: "—",
-  laquo: "«",
-  raquo: "»",
-  rsquo: "’",
-  lsquo: "‘",
-  ldquo: "“",
-  rdquo: "”",
-  hellip: "…",
-  deg: "°",
-  euro: "€",
-  times: "×",
-  middot: "·",
-};
-
-export function decodeEntities(value) {
-  return value
-    .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCharCode(parseInt(code, 16)))
-    .replace(/&([a-zA-Z]+);/g, (match, name) => ENTITIES[name] ?? match);
-}
-
-function stripTags(value) {
-  return decodeEntities(
-    value
-      .replace(/<br\s*\/?>/gi, "\n")
-      .replace(/<[^>]+>/g, " ")
-      .replace(/[ \t]+/g, " ")
-      .replace(/\n\s+/g, "\n")
-      .trim(),
-  );
-}
+import { readTable } from "./tables.js";
 
 function imageFrom(block) {
   const tags = block.match(/<img\b[^>]*>/gi) ?? [];
@@ -78,32 +16,6 @@ function imageFrom(block) {
   }
 
   return null;
-}
-
-function normalizeHref(href) {
-  const value = decodeEntities(href).trim();
-  if (!value) return null;
-  if (/^(?:https?|mailto|tel):/i.test(value)) return value;
-  if (/^(?:javascript|data):/i.test(value) || value.startsWith("#")) return null;
-  return absoluteUrl(value);
-}
-
-export function linksIn(html) {
-  const links = [];
-  const seen = new Set();
-  const anchorRegex = /<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;
-  let match;
-
-  while ((match = anchorRegex.exec(html))) {
-    const url = normalizeHref(match[1]);
-    if (!url || seen.has(url)) continue;
-    const text = stripTags(match[2]);
-    if (!text) continue;
-    seen.add(url);
-    links.push({ text, url });
-  }
-
-  return links;
 }
 
 export function parseArticleList(html) {
@@ -143,34 +55,39 @@ export function parseArticleList(html) {
   return articles;
 }
 
+function textBlocks(html) {
+  const blocks = [];
+  for (const [, name, content] of html.matchAll(/<(h[1-6]|p|li)\b[^>]*>([\s\S]*?)<\/\1>/gi)) {
+    const tag = name.toLowerCase();
+    const text = stripTags(content);
+    if (!text) continue;
+    const links = linksIn(content);
+
+    if (tag !== "li") {
+      blocks.push({ type: tag === "p" ? "paragraph" : "heading", text, links });
+      continue;
+    }
+    const last = blocks.at(-1);
+    if (last?.type === "list") {
+      last.items.push(text);
+      last.links.push(...links.filter((link) => !last.links.some((item) => item.url === link.url)));
+    } else {
+      blocks.push({ type: "list", items: [text], links });
+    }
+  }
+  return blocks;
+}
+
 export function articleBlocks(html) {
   const cleaned = html
     .replace(/<script[\s\S]*?<\/script>/gi, "")
     .replace(/<style[\s\S]*?<\/style>/gi, "");
 
   const blocks = [];
-  const blockRegex = /<(h[1-6]|p|li)\b[^>]*>([\s\S]*?)<\/\1>/gi;
-  let match;
-
-  while ((match = blockRegex.exec(cleaned))) {
-    const tag = match[1].toLowerCase();
-    const text = stripTags(match[2]);
-    if (!text) continue;
-    const links = linksIn(match[2]);
-
-    if (tag.startsWith("h")) {
-      blocks.push({ type: "heading", text, links });
-    } else if (tag === "li") {
-      const last = blocks[blocks.length - 1];
-      if (last?.type === "list") {
-        last.items.push(text);
-        last.links.push(...links.filter((link) => !last.links.some((item) => item.url === link.url)));
-      } else {
-        blocks.push({ type: "list", items: [text], links });
-      }
-    } else {
-      blocks.push({ type: "paragraph", text, links });
-    }
+  // Un tableau contient des paragraphes : il est lu à part, avant le texte qui l'entoure.
+  for (const part of cleaned.split(/(<table\b[\s\S]*?<\/table>)/i)) {
+    const table = /^<table\b/i.test(part) ? readTable(part) : null;
+    blocks.push(...(table ? [table] : textBlocks(part)));
   }
 
   if (blocks.length === 0) {
@@ -217,6 +134,9 @@ export function parseArticleDetail(html, id) {
 }
 
 const MAX_ARTICLES = 150;
+
+/** À augmenter quand la lecture d'une fiche change : toutes les fiches gardées sont alors relues. */
+const DETAIL_FORMAT = 2;
 
 /**
  * Lit les actualités, de la plus récente à la plus ancienne, et s'arrête dès qu'une page entière
@@ -274,12 +194,11 @@ export function mergeArticles(articles) {
 
 /** Une fiche récente est relue toutes les 6 heures : la Ligue corrige parfois un article publié. */
 export function needsDetail(article, cached, { now, recent }) {
-  if (!cached) return true;
-  if ((cached.blocks ?? []).some((block) => block.links === undefined)) return true;
+  if (cached?.format !== DETAIL_FORMAT) return true;
   return recent && now - Date.parse(cached.fetchedAt ?? 0) > 6 * 60 * 60 * 1000;
 }
 
 export async function fetchArticleDetail(id) {
   const html = await fetchText(`${SITE}/fr/article/${id}`, { timeout: 60_000 });
-  return parseArticleDetail(html, id);
+  return { ...parseArticleDetail(html, id), format: DETAIL_FORMAT };
 }

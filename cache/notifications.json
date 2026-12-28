@@ -1,5 +1,20 @@
 {
- "claimed": {},
+ "claimed": {
+  "video:kGWq3zTyIlg": {
+   "at": "2026-12-28T12:59:34.731Z",
+   "runId": "52299884149-1",
+   "covers": [
+    "video:kGWq3zTyIlg"
+   ],
+   "message": {
+    "title": "🎤 INTERVIEW EXCLUSIVE | JEUNES U20 : KCT vs USB (25/12/2026) | LFWTO-WEB-TV ⚽",
+    "body": "Nouvelle vidéo · LFWTO",
+    "type": "video",
+    "id": "kGWq3zTyIlg",
+    "ttl": 86400000
+   }
+  }
+ },
  "schedules": {},
  "recent": [],
  "version": 2,

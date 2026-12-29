@@ -1,5 +1,20 @@
 {
- "claimed": {},
+ "claimed": {
+  "video:KBzMCT8D5gg": {
+   "at": "2026-12-29T14:11:24.275Z",
+   "runId": "52538230406-1",
+   "covers": [
+    "video:KBzMCT8D5gg"
+   ],
+   "message": {
+    "title": "🎤 INTERVIEW EXCLUSIVE | JSSN vs ESA (29/12/2026) | LFWTO-WEB-TV ⚽",
+    "body": "Nouvelle vidéo · LFWTO",
+    "type": "video",
+    "id": "KBzMCT8D5gg",
+    "ttl": 86400000
+   }
+  }
+ },
  "schedules": {},
  "recent": [],
  "version": 2,

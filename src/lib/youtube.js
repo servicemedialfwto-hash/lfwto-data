@@ -1,3 +1,4 @@
+import { verified } from "./broadcasts.js";
 import { fetchJson, fetchStatus, fetchText, mapLimit } from "./http.js";
 
 export const YOUTUBE_CHANNEL_ID = "UC4wuKu9N3c_Acf3K41hv9Ig";
@@ -16,11 +17,12 @@ const PAGE_SIZE = 50;
 export async function fetchYoutube({
   apiKey = process.env.YOUTUBE_API_KEY,
   previous = null,
+  now = Date.now(),
   http = { fetchJson, fetchStatus, fetchText },
 } = {}) {
   if (apiKey) {
     try {
-      return await fromApi(apiKey, http);
+      return withLiveCheck(await fromApi(apiKey, http), previous, now);
     } catch (error) {
       // L'adresse contient la clé : elle ne doit jamais apparaître dans les journaux publics.
       console.warn(`API YouTube indisponible, repli sur le flux public: ${redact(error.message, apiKey)}`);
@@ -29,17 +31,31 @@ export async function fetchYoutube({
   return fromFeed(previous, http);
 }
 
+/** Le téléphone n'affiche un direct que si ce contrôle est récent : un direct fini ne peut pas rester à l'écran. */
+function withLiveCheck(youtube, previous, now) {
+  if (!youtube.live) return youtube;
+  const ids = (channel) => (channel?.lives ?? []).map((live) => live.videoId).join(",");
+  const { verifiedAt } = verified(
+    { state: "live", videoId: ids(youtube) },
+    { state: "live", videoId: ids(previous), verifiedAt: previous?.verifiedAt },
+    now,
+  );
+  return { ...youtube, verifiedAt };
+}
+
 function redact(message, apiKey) {
   return String(message).replaceAll(apiKey, "***");
 }
 
-function channel(live, lives, videos, liveKnown) {
+function channel(live, lives, videos, liveKnown, upcoming = []) {
   return {
     channelId: YOUTUBE_CHANNEL_ID,
     channelUrl: `https://www.youtube.com/channel/${YOUTUBE_CHANNEL_ID}`,
     liveKnown,
     live,
     lives,
+    // Directs annoncés : ADMIN les propose comme lien d'une rencontre à l'affiche.
+    upcoming,
     videos,
   };
 }
@@ -81,6 +97,7 @@ async function fromApi(apiKey, http) {
 
 export function fromApiItems(items) {
   const lives = [];
+  const upcoming = [];
   const videos = [];
 
   for (const item of items) {
@@ -101,8 +118,12 @@ export function fromApiItems(items) {
       continue;
     }
 
-    // Direct annoncé mais pas commencé, ou envoi encore en traitement : rien à lire pour l'instant.
-    if (broadcast === "upcoming" || !["processed", undefined].includes(status.uploadStatus)) continue;
+    if (broadcast === "upcoming") {
+      upcoming.push({ videoId: item.id, title: snippet.title, url: watchUrl(item.id), startsAt: isoDate(stream?.scheduledStartTime) });
+      continue;
+    }
+    // Envoi encore en traitement : rien à lire pour l'instant.
+    if (!["processed", undefined].includes(status.uploadStatus)) continue;
 
     videos.push({
       id: item.id,
@@ -117,8 +138,9 @@ export function fromApiItems(items) {
   }
 
   lives.sort((left, right) => String(right.startedAt ?? "").localeCompare(String(left.startedAt ?? "")));
+  upcoming.sort((left, right) => String(left.startsAt ?? "9").localeCompare(String(right.startsAt ?? "9")));
   videos.sort(newestFirst);
-  return channel(lives[0] ?? null, lives, videos, true);
+  return channel(lives[0] ?? null, lives, videos, true, upcoming);
 }
 
 // --- Flux public ------------------------------------------------------------------------------

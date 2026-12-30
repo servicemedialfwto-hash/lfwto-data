@@ -12,7 +12,8 @@ export function validateBundle(bundle, previous = null) {
 
   if (!bundle.season?.id || !bundle.season?.label) errors.push("Saison absente ou invalide");
   if (!bundle.divisions?.length) errors.push("Aucune division");
-  if (!bundle.matches?.length) errors.push("Aucun match");
+  // Une saison qui commence a ses groupes avant son calendrier.
+  if (!bundle.matches?.length) (sameSeason && previous.matches?.length ? errors : warnings).push("Aucun match");
 
   if (sameSeason) {
     for (const key of ["divisions", "matches"]) {

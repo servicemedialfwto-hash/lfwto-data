@@ -2,27 +2,21 @@ import { fetchJson, fetchText } from "./http.js";
 
 export const SITE = "https://www.lfwto.dz";
 
-export async function discoverSeason() {
-  const html = await fetchText(`${SITE}/fr/calendar`, { timeout: 60_000, tries: 2 });
-  const selectorIndex = html.indexOf("calendar-season-selector");
+/** Saisons proposées par le site officiel, de la plus ancienne à la plus récente. */
+export async function discoverSeasons({ load = fetchText } = {}) {
+  const html = await load(`${SITE}/fr/calendar`, { timeout: 60_000, tries: 2 });
+  const [, list] = html.match(/id="calendar-season-selector"([\s\S]*?)<\/ul>\s*<\/li>/) ?? [];
+  if (!list) throw new Error("Selecteur de saison introuvable sur la page calendrier");
 
-  if (selectorIndex < 0) {
-    throw new Error("Selecteur de saison introuvable sur la page calendrier");
-  }
-
-  const block = html.slice(selectorIndex);
-  const match = block.match(
-    /<button[^>]*data-value="(\d+)"[^>]*data-default="1"[^>]*>\s*([^<]+?)\s*<\/button>/s,
-  );
-
-  if (!match) {
-    throw new Error("Saison par defaut introuvable");
-  }
-
-  return {
-    id: Number(match[1]),
-    label: match[2].replace(/\s+/g, " ").trim(),
-  };
+  const seasons = [...list.matchAll(/<button([^>]*)>\s*([^<]+?)\s*<\/button>/g)]
+    .map(([, attributes, label]) => ({
+      id: Number(attributes.match(/data-value="(\d+)"/)?.[1]),
+      label: label.replace(/\s+/g, " "),
+      current: /data-default="1"/.test(attributes),
+    }))
+    .filter((season) => season.id > 0 && /^\d{4}\/\d{4}$/.test(season.label));
+  if (seasons.length === 0) throw new Error("Aucune saison lisible sur la page calendrier");
+  return seasons.sort((left, right) => left.id - right.id);
 }
 
 export async function fetchDivisions(seasonId) {

@@ -5,3 +5,5 @@ cache/*.tmp
 .DS_Store
 cache/docs/
 cache/*.pdf
+raw/
+report.json

@@ -61,6 +61,14 @@ jobs:
           key: site-${{ github.run_id }}
           restore-keys: site-
 
+      # Tout ce que le site officiel publie, avant le filtre de la Ligue : ce dossier n'est jamais mis en ligne.
+      - name: Reprendre les données officielles
+        uses: actions/cache/restore@v6
+        with:
+          path: raw
+          key: raw-${{ github.run_id }}
+          restore-keys: raw-
+
       # Sans copie du site précédent, une collecte légère publierait un site incomplet.
       - name: Choisir la collecte
         id: scope
@@ -86,6 +94,19 @@ jobs:
         env:
           SYNC_SCOPE: ${{ steps.scope.outputs.value }}
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+
+      - name: Garder les données officielles
+        if: steps.sync.outputs.official == 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: raw
+          key: raw-${{ github.run_id }}-${{ github.run_attempt }}
+
+      # ADMIN affiche ce bilan, y compris après un échec. Le public ne le voit jamais.
+      - name: Remettre le bilan au serveur
+        if: always() && (steps.sync.outcome == 'success' || steps.sync.outcome == 'failure')
+        continue-on-error: true
+        run: node src/send-report.js
 
       - name: Persist article cache
         continue-on-error: true

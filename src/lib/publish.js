@@ -24,7 +24,7 @@ export async function readPreviousBundle(file, { load = fetchJson } = {}) {
 
   return (
     candidates
-      .filter((bundle) => bundle?.season?.id && bundle.matches?.length > 0)
+      .filter((bundle) => bundle?.season?.id && bundle.divisions?.length > 0)
       .sort((left, right) => String(right.generatedAt).localeCompare(String(left.generatedAt)))[0] ?? null
   );
 }

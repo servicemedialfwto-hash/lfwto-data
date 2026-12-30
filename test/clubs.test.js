@@ -3,16 +3,18 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 
 import { clubIds, clubsToRead, emptyCache, playersToRead, readClubCache, writeClubCache } from "../src/lib/club-cache.js";
 import { buildClubFiles, properName } from "../src/lib/club-files.js";
 import { normalizeClub, parseLongDate, staffRole } from "../src/lib/clubs.js";
+import { readRegistry } from "../src/lib/registry.js";
 import { seasonLabel, updateHistory } from "../src/lib/history.js";
 import { parsePlayer } from "../src/lib/players.js";
 
 const NOW = Date.parse("2026-12-27T12:00:00Z");
 const iso = (hoursAgo) => new Date(NOW - hoursAgo * 3_600_000).toISOString();
-const territory = JSON.parse(await fs.readFile(new URL("../content/territory.json", import.meta.url), "utf8"));
+const published = await readRegistry(fileURLToPath(new URL("../content", import.meta.url)));
 
 const tile = (id, goals, yellow, red) => `<a href="/fr/match/${id}" class="player-match-tile">
   <div class="tile-incident goal-incident"> ${goals} <svg><path/></svg></div>
@@ -63,74 +65,89 @@ const clubRecord = (id, players, hoursAgo = 1, seasonId = 6) => ({
 });
 const sheet = (hoursAgo, seasonId = 6) => ({ minutes: 90, goals: 1, matches: 1, yellow: 0, red: 0, log: [{ matchId: 5, goals: 1, yellow: 0, red: 0 }, { matchId: 6, goals: 4, yellow: 1, red: 0 }], career: [], seasonId, fetchedAt: iso(hoursAgo) });
 
-test("la base territoriale respecte le cahier des charges", () => {
-  const clubs = territory.communes.flatMap((commune) => commune.clubs);
-  assert.equal(territory.communes.length, 42);
-  assert.equal(clubs.length, 80);
-  assert.equal(new Set(clubs.map((club) => club.id)).size, 80);
-  assert.deepEqual(territory.communes.filter((commune) => commune.clubs.length === 0).map((commune) => commune.name),
-    ["Aghribs", "Yakourene", "Ath-Yani", "Abi-Youcef", "Beni-Zmenzer"]);
-  const names = clubs.map((club) => club.name).join("|");
-  assert.doesNotMatch(names, /Imazighen/i);
-  const of = (id) => territory.communes.find((commune) => commune.id === id).clubs.map((club) => club.name);
-  assert.deepEqual(of("ouacifs"), ["Jeunesse Sportive Commune Ouacifs", "UF Ouacifs"]);
-  assert.deepEqual(of("iflissen"), ["Maritime Club Iflissen"]);
-  assert.equal(names.match(/ESMDBK|\bESM\b/g).length, 1);
-  assert.equal(names.match(/Club Amazigh Freha/g).length, 1);
+const { communes } = published;
+const registry = {
+  season: { id: 6, label: "2026/2027" },
+  divisions: bundle.divisions,
+  clubs: [
+    { id: 1146, name: "AC Boudjima", shortName: "ACB", categories: ["Séniors", "U13"], commune: "boudjima" },
+    { id: 674, name: "JS Kabylie", shortName: "JSK", categories: ["U13"], commune: "tizi-ouzou", toConfirm: ["U15", "U13"] },
+    { id: 792, name: "JS Azazga", shortName: "JSAz", categories: ["U20"], commune: null },
+    { id: 900001, name: "Association Sportive M’latta", shortName: null, categories: [], commune: "azeffoun", official: false },
+  ],
+};
+
+test("les 67 communes sont là, sans doublon, avec leur code officiel", () => {
+  assert.deepEqual(communes.map((commune) => commune.code), Array.from({ length: 67 }, (_, index) => String(1501 + index)));
+  assert.equal(new Set(communes.map((commune) => commune.id)).size, 67);
+  assert.equal(new Set(communes.map((commune) => commune.name)).size, 67);
 });
 
-test("les clubs à lire viennent des compétitions et de la base, sans les clubs hors site", () => {
-  const ids = clubIds(bundle, territory);
-  assert.ok(ids.includes(674) && ids.includes(1150) && !ids.includes(900001));
+test("le référentiel publié ne contient ni doublon, ni club exclu par la Ligue", () => {
+  const { clubs } = published.registry;
+  assert.equal(new Set(clubs.map((club) => club.id)).size, clubs.length);
+  assert.doesNotMatch(clubs.map((club) => club.name).join("|"), /Imazighen/i);
+  assert.ok(clubs.length > 0 && published.registry.divisions.length > 0);
+});
+
+test("les clubs à lire viennent des compétitions et du référentiel, sans les clubs hors site", () => {
+  const ids = clubIds(bundle, registry);
+  assert.deepEqual(ids, [674, 792, 999, 1146, 1150]);
   const cache = { clubs: { 1146: clubRecord(1146, []), 1150: clubRecord(1150, [], 30), 674: clubRecord(674, [], 1, 5) }, players: {} };
   assert.deepEqual(clubsToRead([1146, 1150, 674, 9], cache, { now: NOW, seasonId: 6 }), [9, 1150, 674]);
 });
 
 test("un joueur est relu après chaque match senior de son club, pas à chaque passage", () => {
   const cache = {
-    clubs: { 1146: clubRecord(1146, [1, 2, 3]), 674: clubRecord(674, [4, 5]) },
-    players: { 1: sheet(1), 2: sheet(4), 4: sheet(100), 5: sheet(24 * 8) },
+    clubs: { 1146: clubRecord(1146, [1, 2, 3, 6]), 674: clubRecord(674, [4, 5]) },
+    players: { 1: sheet(1), 2: sheet(4), 5: sheet(24 * 8), 6: sheet(24 * 8) },
   };
-  // Match senior il y a 5 h, feuille attendue 3 h après : 2 a été lu trop tôt, 3 jamais.
-  // 674 n'a joué qu'en U13 : seule la fiche de plus de 7 jours est relue.
-  assert.deepEqual(playersToRead(cache, bundle, { now: NOW, seasonId: 6 }), [3, 5, 2]);
+  // Match senior il y a 5 h, feuille attendue 3 h après : 2 a été lu trop tôt, 3 jamais, 6 il y a plus de 7 jours.
+  // 674 ne joue pas en Honneur : ses joueurs ne sont pas au Passeport et ne sont plus relus.
+  assert.deepEqual(playersToRead(cache, bundle, registry, { now: NOW, seasonId: 6 }), [3, 6, 2]);
 });
 
-test("les fiches publiques suivent le site officiel et signalent ce qui reste à confirmer", () => {
-  const cache = { clubs: { 1146: clubRecord(1146, [1, 2]), 792: clubRecord(792, [4]) }, players: { 1: sheet(1), 4: sheet(1) } };
+test("les fiches publiques suivent le référentiel de la Ligue", () => {
+  const cache = { clubs: { 1146: clubRecord(1146, [1, 2]) }, players: { 1: sheet(1) } };
   const history = { 5: { label: "2025/2026", divisions: [{ name: "HONNEUR A", category: "Séniors", rows: [{ clubId: 1146, position: 1, points: 40 }, { clubId: 3, position: 2 }] }] } };
-  const { clubs, players, details } = buildClubFiles({ bundle, territory, cache, history });
+  const { clubs, players, details } = buildClubFiles({ bundle, registry, communes, cache, history });
   const club = (id) => clubs.clubs.find((entry) => entry.id === id);
 
-  assert.equal(clubs.communes.length, 42);
-  assert.equal(club(999), undefined);
+  assert.deepEqual(clubs.clubs.map((entry) => entry.id).sort((left, right) => left - right), [674, 792, 1146, 900001]);
+  assert.equal(club(1150), undefined, "club du site officiel pas encore validé");
   assert.deepEqual([club(1146).categories, club(1146).toConfirm, club(1146).commune], [["Séniors", "U13"], [], "boudjima"]);
-  assert.deepEqual([club(674).categories, club(674).toConfirm], [["U13"], ["U15", "U11"]]);
-  assert.deepEqual(club(900001).categories, []);
+  assert.deepEqual([club(674).categories, club(674).toConfirm], [["U13"], ["U15"]]);
   assert.deepEqual(club(1146).history, [{ season: "2025/2026", division: "HONNEUR A", category: "Séniors", teams: 2, position: 1, points: 40 }]);
 
   const stats = (id) => players.players.find((player) => player.id === id).stats;
   assert.deepEqual(stats(1), { matches: 1, minutes: 90, goals: 1, yellow: 0, red: 0 });
   assert.equal(stats(2), null, "fiche pas encore lue");
-  assert.equal(stats(4), null, "équipe senior absente de la Ligue");
-  assert.deepEqual(details[792].players[4].log, []);
   assert.equal(details[1146].players[1].log.length, 2);
 });
 
-test("la JS Kabylie garde U15, U13 et U11 : son effectif senior ne revient jamais", () => {
+test("une commune ne compte que les clubs engagés et affectés, une seule fois chacun", () => {
+  const { clubs } = buildClubFiles({ bundle, registry, communes, cache: emptyCache(), history: {} });
+  const clubsOf = (id) => clubs.communes.find((commune) => commune.id === id).clubs;
+  assert.equal(clubs.communes.length, 67);
+  assert.deepEqual([clubsOf("boudjima"), clubsOf("tizi-ouzou"), clubsOf("azeffoun"), clubsOf("zekri")], [[1146], [674], [], []]);
+});
+
+test("le Passeport est réservé aux clubs engagés en Honneur", () => {
   const staff = [{ name: "A", role: "Entraîneur adjoint Séniors" }, { name: "B", role: "Entraîneur U15" }];
-  // Ce que le site officiel renvoie à chaque nouvelle lecture : l'effectif professionnel.
+  // Le site officiel publie aussi l'effectif senior de clubs qui jouent dans une autre ligue.
   const cache = {
-    clubs: { 674: { ...clubRecord(674, [4, 5]), staff }, 792: { ...clubRecord(792, [7]), staff } },
-    players: { 4: sheet(1), 5: sheet(1), 7: sheet(1) },
+    clubs: { 1146: { ...clubRecord(1146, [7]), staff }, 674: { ...clubRecord(674, [4, 5]), staff }, 792: { ...clubRecord(792, [8]), staff } },
+    players: { 4: sheet(1), 5: sheet(1), 7: sheet(1), 8: sheet(1) },
   };
-  const { clubs, players, details } = buildClubFiles({ bundle, territory, cache, history: {} });
+  const { clubs, players, details } = buildClubFiles({ bundle, registry, communes, cache, history: {} });
   const club = (id) => clubs.clubs.find((entry) => entry.id === id);
 
-  assert.deepEqual([club(674).passport, club(674).players, club(674).staff], [["U15", "U13", "U11"], 0, [staff[1]]]);
-  assert.equal(details[674], undefined);
-  assert.deepEqual(players.players.map((player) => [player.id, player.clubId]), [[7, 792]], "les autres clubs ne changent pas");
-  assert.deepEqual([club(792).passport, club(792).players, club(792).staff], [undefined, 1, staff]);
+  assert.deepEqual(players.players.map((player) => [player.id, player.clubId]), [[7, 1146]]);
+  assert.deepEqual(Object.keys(details), ["1146"]);
+  assert.deepEqual([club(674).players, club(674).staff, club(1146).players, club(1146).staff], [0, [staff[1]], 1, staff]);
+  // L'engagement décide, pas une liste : le même club entre au Passeport dès qu'il joue en Honneur.
+  const promoted = { ...registry, clubs: registry.clubs.map((entry) => (entry.id === 792 ? { ...entry, categories: ["Séniors"] } : entry)) };
+  assert.deepEqual(buildClubFiles({ bundle, registry: promoted, communes, cache, history: {} }).players.players.map((player) => player.id), [7, 8]);
 });
 
 test("les noms de clubs ont une seule présentation", () => {

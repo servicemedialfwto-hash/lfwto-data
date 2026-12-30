@@ -1,10 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { collect } from "../src/lib/collect.js";
+import { collect as collectSeason } from "../src/lib/collect.js";
 import { validateBundle } from "../src/lib/validate.js";
 
 const NOW = Date.parse("2026-12-27T12:00:00Z");
+/** La saison active est choisie par la Ligue : le collecteur ne la décide jamais lui-même. */
+const SEASON = { id: 6, label: "2026/2027" };
+const collect = (options) => collectSeason({ season: SEASON, ...options });
 const down = async () => {
   throw new Error("site en panne");
 };
@@ -24,7 +27,6 @@ const rawMatch = (id, start = "2026-12-20T10:00:00Z", overrides = {}) => ({
 
 const calls = [];
 const working = {
-  season: async () => ({ id: 6, label: "2026/2027" }),
   divisions: async () => [
     { id: 1, name: "HONNEUR" },
     { id: 2, name: "Groupe 01 -U11" },
@@ -78,7 +80,7 @@ test("la collecte légère ne relit que les divisions qui jouent en ce moment", 
   const light = await collect({
     previous: first.bundle,
     full: false,
-    sources: { ...working, season: down, divisions: down, documents: down, designations: down },
+    sources: { ...working, divisions: down, documents: down, designations: down },
     now: NOW,
   });
   assert.deepEqual(calls, [1]);
@@ -88,11 +90,17 @@ test("la collecte légère ne relit que les divisions qui jouent en ce moment", 
 
 test("une nouvelle saison ne reprend pas les matchs de l'ancienne", async () => {
   const first = await collect({ previous: null, full: true, sources: working, now: NOW });
-  const next = { ...working, season: async () => ({ id: 7, label: "2027/2028" }), ranking: down, matches: async () => [rawMatch(99)] };
-  const { bundle } = await collect({ previous: first.bundle, full: true, sources: { ...next, divisions: async () => [{ id: 9, name: "HONNEUR" }] }, now: NOW });
+  const season = { id: 7, label: "2027/2028" };
+  const next = { ...working, ranking: down, matches: async () => [rawMatch(99)], divisions: async () => [{ id: 9, name: "HONNEUR" }] };
+  const { bundle } = await collect({ previous: first.bundle, season, full: true, sources: next, now: NOW });
 
-  assert.deepEqual(bundle.matches.map((match) => match.id), [99]);
+  assert.deepEqual([bundle.season, bundle.matches.map((match) => match.id)], [season, [99]]);
   assert.deepEqual(validateBundle(bundle, first.bundle).errors, []);
+
+  // Les groupes d'une saison qui s'ouvre paraissent avant son calendrier, mais jamais au milieu d'une saison.
+  const opening = { ...bundle, matches: [] };
+  assert.deepEqual(validateBundle(opening, first.bundle).errors, []);
+  assert.match(validateBundle({ ...first.bundle, matches: [] }, first.bundle).errors.join(), /Aucun match/);
 });
 
 test("une collecte tronquée de la même saison est refusée", async () => {
@@ -110,7 +118,7 @@ test("un site trop lent garde ce qui n'a pas pu être relu à temps", async () =
   );
   calls.length = 0;
   const { bundle, staleSources } = await collect({
-    previous: first.bundle, full: true, sources: slow, now: NOW, budgetMs: 180, clock: () => time,
+    previous: first.bundle, full: true, sources: slow, now: NOW, budgetMs: 140, clock: () => time,
   });
 
   assert.equal(calls.length, 1, "une seule division relue dans le temps imparti");

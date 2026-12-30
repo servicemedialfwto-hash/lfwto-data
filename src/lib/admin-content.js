@@ -1,22 +1,49 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
+import { withBroadcasts } from "./broadcasts.js";
+
+/** PDF et photos publiés par ADMIN. */
+const FOLDERS = ["docs", "images"];
+
 /**
- * Recopie ce que LFWTO ADMIN a publié. Le dossier des PDF est reconstruit à chaque fois :
+ * Recopie ce que LFWTO ADMIN a publié. Les dossiers de fichiers sont reconstruits à chaque fois :
  * un document retiré par ADMIN disparaît aussi du site.
  */
-export async function copyAdminContent(contentDir, outputDir) {
+export async function copyAdminContent(contentDir, outputDir, { broadcasts = withBroadcasts } = {}) {
   await fs.mkdir(outputDir, { recursive: true });
+  const shown = await fs.readFile(path.join(outputDir, "match-of-week.json"), "utf8").then(JSON.parse).catch(() => null);
 
   const files = (await fs.readdir(contentDir).catch(() => [])).filter((name) => name.endsWith(".json"));
   for (const file of files) {
     const content = JSON.parse(await fs.readFile(path.join(contentDir, file), "utf8"));
-    const clean = file === "match-of-week.json" ? normalizeMatchOfWeek(content) : content;
+    const clean = CLEANERS[file]?.(content) ?? content;
+    if (file === "match-of-week.json") clean.matches = await broadcasts(clean.matches, { previous: shown?.matches ?? [] });
     await fs.writeFile(path.join(outputDir, file), JSON.stringify(clean));
   }
 
-  await fs.rm(path.join(outputDir, "docs"), { recursive: true, force: true });
-  await fs.cp(path.join(contentDir, "docs"), path.join(outputDir, "docs"), { recursive: true }).catch(() => {});
+  for (const folder of FOLDERS) {
+    await fs.rm(path.join(outputDir, folder), { recursive: true, force: true });
+    await fs.cp(path.join(contentDir, folder), path.join(outputDir, folder), { recursive: true }).catch(() => {});
+  }
+}
+
+const CLEANERS = { "match-of-week.json": normalizeMatchOfWeek, "documents.json": withSeasons };
+
+/** Les commissions ne montrent que la saison active : un document plus ancien reçoit la saison de sa date. */
+function withSeasons(feed) {
+  return {
+    ...feed,
+    documents: (feed.documents ?? []).map((document) => ({ ...document, season: document.season ?? seasonOf(document.publishedAt) })),
+  };
+}
+
+/** Une saison va d'août à juillet : décembre 2026 et mai 2027 sont dans « 2026/2027 ». */
+export function seasonOf(date) {
+  const [, year, month] = String(date ?? "").match(/^(\d{4})-(\d{2})/) ?? [];
+  if (!year) return null;
+  const start = Number(year) - (Number(month) >= 8 ? 0 : 1);
+  return `${start}/${start + 1}`;
 }
 
 /**

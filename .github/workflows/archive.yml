@@ -1,0 +1,26 @@
+name: Sauvegarde des données sportives
+
+# Une copie par nuit des données publiées, dans la branche « sauvegardes ». Les publications d'ADMIN ont leurs
+# propres sauvegardes, faites par le serveur avant chaque changement.
+on:
+  schedule:
+    - cron: "41 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: archive
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Copier les données publiées
+        run: bash scripts/archive.sh

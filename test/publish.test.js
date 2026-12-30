@@ -6,7 +6,7 @@ import path from "node:path";
 import { test } from "node:test";
 
 import { syncInteractions } from "../src/lib/interactions.js";
-import { copyAdminContent, isoDate, isoTime, normalizeMatchOfWeek } from "../src/lib/admin-content.js";
+import { copyAdminContent, isoDate, isoTime, normalizeMatchOfWeek, seasonOf } from "../src/lib/admin-content.js";
 import { DETAIL_FORMAT, fetchArticleList, mergeArticles, needsDetail, parseArticleList } from "../src/lib/articles.js";
 import { fetchText } from "../src/lib/http.js";
 import { contentHash, readPreviousBundle, siteHash } from "../src/lib/publish.js";
@@ -33,7 +33,7 @@ test("deux collectes identiques ont la même empreinte", async (t) => {
 
 test("la version la plus récente protège les données, locale ou en ligne", async (t) => {
   const file = path.join(await folder(t), "bundle.json");
-  const version = (generatedAt) => ({ generatedAt, season: { id: 6 }, matches: [{ id: 1 }] });
+  const version = (generatedAt) => ({ generatedAt, season: { id: 6 }, divisions: [{ id: 1 }], matches: [{ id: 1 }] });
   const online = version("2026-12-27T10:00:00Z");
 
   assert.deepEqual(await readPreviousBundle(file, { load: async () => online }), online);
@@ -47,13 +47,24 @@ test("un PDF retiré par ADMIN disparaît du site", async (t) => {
   const [content, output] = [path.join(root, "content"), path.join(root, "output")];
   await fs.mkdir(path.join(content, "docs", "dtw"), { recursive: true });
   await fs.mkdir(path.join(output, "docs", "dtw"), { recursive: true });
-  await fs.writeFile(path.join(content, "documents.json"), '{"documents":[]}');
+  await fs.mkdir(path.join(content, "images"), { recursive: true });
+  const dated = (publishedAt, more = {}) => ({ id: publishedAt, publishedAt, ...more });
+  await fs.writeFile(path.join(content, "documents.json"), JSON.stringify({ documents: [dated("2026-12-28T14:11:45Z"), dated("2026-07-31T10:00:00Z"), dated("2026-12-28", { season: "2027/2028" })] }));
+  await fs.writeFile(path.join(content, "match-of-week.json"), JSON.stringify({ matches: [{ id: "m", home: "A", away: "B", youtube: "x" }] }));
+  await fs.writeFile(path.join(output, "match-of-week.json"), JSON.stringify({ matches: [{ id: "m", broadcast: { state: "live" } }] }));
+  await fs.writeFile(path.join(content, "images", "photo.jpg"), "jpg");
   await fs.writeFile(path.join(content, "docs", "dtw", "nouveau.pdf"), "%PDF-");
   await fs.writeFile(path.join(output, "docs", "dtw", "retire.pdf"), "%PDF-");
 
-  await copyAdminContent(content, output);
+  const broadcasts = async (matches, { previous }) => matches.map((match) => ({ ...match, broadcast: { state: `apres ${previous[0].broadcast.state}` } }));
+  await copyAdminContent(content, output, { broadcasts });
   assert.deepEqual(await fs.readdir(path.join(output, "docs", "dtw")), ["nouveau.pdf"]);
-  assert.equal(await fs.readFile(path.join(output, "documents.json"), "utf8"), '{"documents":[]}');
+  assert.deepEqual(await fs.readdir(path.join(output, "images")), ["photo.jpg"]);
+  const written = async (name) => JSON.parse(await fs.readFile(path.join(output, name), "utf8"));
+  // Les commissions ne montrent que la saison active : chaque document porte la sienne.
+  assert.deepEqual((await written("documents.json")).documents.map((document) => document.season), ["2026/2027", "2025/2026", "2027/2028"]);
+  assert.deepEqual([seasonOf("2027-05-02"), seasonOf("2027-08-01"), seasonOf(null)], ["2026/2027", "2027/2028", null]);
+  assert.equal((await written("match-of-week.json")).matches[0].broadcast.state, "apres live");
 });
 
 test("les dates saisies à la française sont comprises, les impossibles écartées", () => {

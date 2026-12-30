@@ -1,4 +1,3 @@
-import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -8,11 +7,12 @@ import { updateHistory } from "./lib/history.js";
 import { mapLimit } from "./lib/http.js";
 import { fetchPlayer } from "./lib/players.js";
 import { readPreviousBundle } from "./lib/publish.js";
+import { readRegistry } from "./lib/registry.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const CACHE_PATH = path.join(ROOT, "cache", "clubs.json");
 const HISTORY_PATH = path.join(ROOT, "cache", "history.json");
-const TERRITORY_PATH = path.join(ROOT, "content", "territory.json");
+const CONTENT_DIR = path.join(ROOT, "content");
 
 /** Le site officiel est lent : on lit peu de pages à la fois et on s'arrête à l'heure prévue. */
 const PARALLEL = Number(process.env.CLUBS_PARALLEL ?? 3);
@@ -27,7 +27,7 @@ async function main() {
   const bundle = await readPreviousBundle(path.join(ROOT, "public", "data", "bundle.json"));
   if (!bundle) throw new Error("Calendrier officiel indisponible");
 
-  const territory = await fs.readFile(TERRITORY_PATH, "utf8").then(JSON.parse).catch(() => null);
+  const { registry } = await readRegistry(CONTENT_DIR);
   const cache = await readClubCache(CACHE_PATH);
   const seasonId = bundle.season.id;
   const failures = [];
@@ -47,10 +47,10 @@ async function main() {
     console.log(`${kind}: ${done} fiche(s) lue(s) sur ${ids.length} a relire`);
   };
 
-  const ids = clubIds(bundle, territory);
+  const ids = clubIds(bundle, registry);
   await read("clubs", clubsToRead(ids, cache, { now: Date.now(), seasonId }), (id) => fetchClub(id, seasonId));
   await updateHistory(HISTORY_PATH, bundle.season).catch((error) => failures.push(`Saisons passees: ${error.message}`));
-  await read("players", playersToRead(cache, bundle, { now: Date.now(), seasonId }), fetchPlayer);
+  await read("players", playersToRead(cache, bundle, registry, { now: Date.now(), seasonId }), fetchPlayer);
 
   await writeClubCache(CACHE_PATH, cache);
   for (const failure of failures.slice(0, 10)) console.warn(failure);

@@ -25,14 +25,12 @@ export async function writeClubCache(file, cache) {
   await fs.writeFile(file, `{"clubs":{\n${lines(cache.clubs)}\n},"players":{\n${lines(cache.players)}\n}}\n`);
 }
 
-/** Clubs cités par les compétitions officielles, plus ceux de la base territoriale. */
-export function clubIds(bundle, territory) {
+/** Clubs cités par les compétitions publiées, plus ceux du référentiel. */
+export function clubIds(bundle, registry) {
   const ids = new Set();
   for (const match of bundle.matches) ids.add(match.home.id).add(match.away.id);
   for (const ranking of Object.values(bundle.rankings)) for (const row of ranking.rows) ids.add(row.clubId);
-  for (const commune of territory?.communes ?? []) {
-    for (const club of commune.clubs) if (club.official !== false) ids.add(club.id);
-  }
+  for (const club of registry.clubs) if (club.official !== false) ids.add(club.id);
   return [...ids].filter(Boolean).sort((left, right) => left - right);
 }
 
@@ -45,13 +43,14 @@ export function clubsToRead(ids, cache, { now, seasonId }) {
     .sort((left, right) => age(cache.clubs[right], now) - age(cache.clubs[left], now));
 }
 
-/** Joueurs à relire : jamais lus, puis ceux dont le club vient de jouer, puis les plus anciens. */
-export function playersToRead(cache, bundle, { now, seasonId }) {
+/** Joueurs du Passeport à relire : jamais lus, puis ceux dont le club vient de jouer, puis les plus anciens. */
+export function playersToRead(cache, bundle, registry, { now, seasonId }) {
   const played = lastReports(bundle, now);
+  const honneur = new Set(registry.clubs.filter((club) => club.categories.includes("Séniors")).map((club) => club.id));
   const waiting = [];
 
   for (const club of Object.values(cache.clubs)) {
-    if (club.seasonId !== seasonId) continue;
+    if (club.seasonId !== seasonId || !honneur.has(club.id)) continue;
     for (const player of club.players) {
       const known = cache.players[player.id];
       const readAt = known?.seasonId === seasonId ? Date.parse(known.fetchedAt) : 0;

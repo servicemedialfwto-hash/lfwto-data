@@ -1,0 +1,28 @@
+name: Vérification des données officielles
+
+# Lancée depuis ADMIN : lit la saison, les clubs et les catégories du site officiel, puis remet le bilan au
+# serveur. Elle ne publie rien et n'attend pas la collecte en cours.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: official
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Lire le site officiel et remettre le bilan
+        run: node src/official.js

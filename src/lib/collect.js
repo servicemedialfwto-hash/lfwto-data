@@ -9,6 +9,7 @@ const ROTATION = 7;
 /**
  * Assemble les données officielles.
  *
+ * @param season   saison active, choisie par la Ligue dans ADMIN.
  * @param full     true : tout est relu. false : seulement les actualités, les vidéos et les divisions
  *                 qui jouent en ce moment ; le reste vient de `previous`.
  * @param previous dernière version publiée. Une source en panne garde ses dernières données valides.
@@ -16,7 +17,7 @@ const ROTATION = 7;
  * @param budgetMs au-delà, ce qui n'est pas encore relu garde sa dernière version : quand le site de la
  *                 Ligue est très lent, la collecte ne doit pas retenir les publications d'ADMIN.
  */
-export async function collect({ previous, full, sources, now = Date.now(), budgetMs = Infinity, clock = Date.now }) {
+export async function collect({ previous, season, full, sources, now = Date.now(), budgetMs = Infinity, clock = Date.now }) {
   const deadline = clock() + budgetMs;
   const staleSources = [];
 
@@ -51,7 +52,6 @@ export async function collect({ previous, full, sources, now = Date.now(), budge
     { refresh: true },
   );
 
-  const season = await keep("Saison", previous?.season, sources.season);
   // Les données d'une autre saison ne peuvent pas remplacer celles qui manquent.
   const base = previous?.season?.id === season.id ? previous : null;
 

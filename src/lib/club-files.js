@@ -1,22 +1,15 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-const CATEGORY_ORDER = ["Séniors", "U20", "U17", "U15", "U13", "U11"];
+import { byCategory } from "./edition.js";
 
-const rank = (category) => {
-  const index = CATEGORY_ORDER.indexOf(category);
-  return index < 0 ? CATEGORY_ORDER.length : index;
-};
-const byRank = (left, right) => rank(left) - rank(right) || left.localeCompare(right);
-
-/** Le cahier des charges écrit « Honneur » pour la seule division senior. */
-const categoryName = (name) => (name === "Honneur" ? "Séniors" : name);
+const SENIORS = "Séniors";
 
 /**
- * « passport » liste les catégories que la Ligue veut dans le passeport d'un club. Le site officiel ne publie
- * que des effectifs seniors : sans « Séniors » dans la liste, ni joueur ni encadrement senior n'est repris.
+ * Le Passeport est réservé aux clubs engagés en Honneur. Le site officiel publie aussi l'effectif et l'encadrement
+ * senior de clubs qui jouent dans une autre ligue : ils ne sont pas repris.
  */
-const hidesSeniors = (club) => Boolean(club?.passport) && !club.passport.map(categoryName).includes("Séniors");
+const playsHonneur = (club) => club.categories.includes(SENIORS);
 const isSeniorStaff = (person) => /s[ée]niors?\b/i.test(person.role ?? "");
 
 const SMALL_WORDS = new Set(["de", "du", "des", "la", "le", "les", "et", "ou", "el", "en"]);
@@ -39,78 +32,72 @@ export function properName(name) {
 }
 
 /**
- * Assemble les fiches publiques à partir des compétitions officielles, des fiches lues sur le site
- * et de la base territoriale de la Ligue. Les engagements viennent uniquement du site officiel :
- * une catégorie inscrite dans la base mais absente du site est rendue « à confirmer ».
+ * Assemble les fiches publiques. Clubs, catégories et communes viennent du référentiel publié par la Ligue ;
+ * logos, joueurs et encadrement viennent des fiches lues sur le site officiel.
  */
-export function buildClubFiles({ bundle, territory, cache, history }) {
-  const season = bundle.season;
-  const engaged = engagements(bundle);
-  const communes = (territory?.communes ?? []).map(({ id, name, clubs }) => ({ id, name, clubs: clubs.map((club) => club.id) }));
-  const reference = new Map(
-    (territory?.communes ?? []).flatMap((commune) => commune.clubs.map((club) => [club.id, { ...club, commune: commune.id }])),
-  );
-
-  const ids = [...new Set([...engaged.keys(), ...reference.keys()])];
+export function buildClubFiles({ bundle, registry, communes, cache, history }) {
+  const { season } = registry;
+  const logos = officialLogos(bundle);
   const known = (id) => (cache.clubs[id]?.seasonId === season.id ? cache.clubs[id] : null);
-  const rosterOf = (id) => (hidesSeniors(reference.get(id)) ? [] : (known(id)?.players ?? []));
+  const rosterOf = (club) => (playsHonneur(club) ? (known(club.id)?.players ?? []) : []);
 
-  const clubs = ids.map((id) => {
-    const official = engaged.get(id);
-    const page = cache.clubs[id];
-    const base = reference.get(id);
-    const categories = [...(official?.categories ?? [])].sort(byRank);
-    const expected = [...(base?.categories ?? []), ...(base?.toConfirm ?? [])].map(categoryName);
-
+  const clubs = registry.clubs.map((club) => {
+    const page = cache.clubs[club.id];
+    const categories = [...club.categories].sort(byCategory);
     return {
-      id,
-      name: official?.name ?? base?.name ?? page?.name,
-      fullName: properName(page?.name) ?? base?.name ?? official?.name,
-      shortName: official?.shortName ?? null,
-      commune: base?.commune ?? null,
-      logo: page?.logo ?? official?.logo ?? null,
+      id: club.id,
+      name: club.name,
+      fullName: properName(page?.name) ?? club.name,
+      shortName: club.shortName ?? null,
+      commune: club.commune ?? null,
+      logo: page?.logo ?? logos.get(club.id) ?? null,
       address: page?.address ?? null,
       colors: page?.colors ?? null,
       founded: page?.founded ?? null,
       categories,
-      toConfirm: [...new Set(expected.filter((category) => !categories.includes(category)))].sort(byRank),
-      staff: (known(id)?.staff ?? []).filter((person) => !hidesSeniors(base) || !isSeniorStaff(person)),
-      players: rosterOf(id).length,
-      ...(base?.passport ? { passport: base.passport } : {}),
-      history: historyOf(id, history),
+      toConfirm: (club.toConfirm ?? []).filter((category) => !categories.includes(category)).sort(byCategory),
+      staff: (known(club.id)?.staff ?? []).filter((person) => playsHonneur(club) || !isSeniorStaff(person)),
+      players: rosterOf(club).length,
+      history: historyOf(club.id, history),
     };
   });
   clubs.sort((left, right) => left.name.localeCompare(right.name, "fr"));
 
-  const seniorMatches = new Set(bundle.matches.filter((match) => match.category === "Séniors").map((match) => match.id));
+  const seniorMatches = new Set(bundle.matches.filter((match) => match.category === SENIORS).map((match) => match.id));
   const players = [];
   const details = {};
-  for (const { id } of clubs) {
-    const roster = rosterOf(id);
-    // Le site ne suit que les compétitions de la Ligue : un joueur dont l'équipe senior joue ailleurs
-    // y a toujours zéro match, ce qui n'est pas une statistique.
-    const followed = engaged.get(id)?.categories.has("Séniors") === true;
+  for (const club of registry.clubs) {
+    const roster = rosterOf(club);
+    if (roster.length === 0) continue;
 
     for (const player of roster) {
       const sheet = cache.players[player.id]?.seasonId === season.id ? cache.players[player.id] : null;
-      players.push({ ...player, clubId: id, stats: sheet && followed ? seniorStats(sheet, seniorMatches) : null });
+      players.push({ ...player, clubId: club.id, stats: sheet ? seniorStats(sheet, seniorMatches) : null });
     }
-    if (roster.length > 0) {
-      details[id] = {
-        clubId: id,
-        players: Object.fromEntries(
-          roster
-            .filter((player) => cache.players[player.id])
-            .map((player) => {
-              const { log, career } = cache.players[player.id];
-              return [player.id, { log: followed ? log : [], career }];
-            }),
-        ),
-      };
-    }
+    details[club.id] = {
+      clubId: club.id,
+      players: Object.fromEntries(
+        roster
+          .filter((player) => cache.players[player.id])
+          .map((player) => [player.id, { log: cache.players[player.id].log, career: cache.players[player.id].career }]),
+      ),
+    };
   }
 
-  return { clubs: { season, communes, clubs }, players: { season, players }, details };
+  return {
+    clubs: { season, communes: territory(communes, registry), clubs },
+    players: { season, players },
+    details,
+  };
+}
+
+/** Toutes les communes, avec les clubs engagés cette saison. Un club sans engagement n'y est pas compté. */
+function territory(communes, registry) {
+  return communes.map(({ id, name }) => ({
+    id,
+    name,
+    clubs: registry.clubs.filter((club) => club.commune === id && club.categories.length > 0).map((club) => club.id),
+  }));
 }
 
 /** Un jeune surclassé joue aussi dans sa catégorie : ses buts de U20 ne sont pas des buts d'Honneur. */
@@ -120,27 +107,11 @@ function seniorStats({ minutes, log }, seniorMatches) {
   return { matches: played.length, minutes, goals: total("goals"), yellow: total("yellow"), red: total("red") };
 }
 
-/** Nom, sigle, logo et catégories de chaque club, tels qu'ils apparaissent dans les compétitions. */
-function engagements(bundle) {
-  const clubs = new Map();
-  const add = (team, category) => {
-    if (!team.id) return;
-    const club = clubs.get(team.id) ?? { name: team.name, shortName: team.shortName, logo: team.logo, categories: new Set() };
-    club.categories.add(category);
-    clubs.set(team.id, club);
-  };
-
-  const categories = new Map(bundle.divisions.map((division) => [division.id, division.category]));
-  for (const match of bundle.matches) {
-    add(match.home, match.category);
-    add(match.away, match.category);
-  }
-  for (const ranking of Object.values(bundle.rankings)) {
-    for (const row of ranking.rows) {
-      if (!row.withdrawn) add({ ...row, id: row.clubId }, categories.get(ranking.divisionId));
-    }
-  }
-  return clubs;
+function officialLogos(bundle) {
+  const logos = new Map();
+  for (const match of bundle.matches) for (const team of [match.home, match.away]) if (team.logo) logos.set(team.id, team.logo);
+  for (const ranking of Object.values(bundle.rankings)) for (const row of ranking.rows) if (row.logo) logos.set(row.clubId, row.logo);
+  return logos;
 }
 
 function historyOf(clubId, history) {
@@ -153,7 +124,7 @@ function historyOf(clubId, history) {
             .filter((row) => row.clubId === clubId)
             .map(({ clubId: _, ...row }) => ({ season: season.label, division: name, category, teams: rows.length, ...row })),
         )
-        .sort((left, right) => byRank(left.category, right.category)),
+        .sort((left, right) => byCategory(left.category, right.category)),
     );
 }
 

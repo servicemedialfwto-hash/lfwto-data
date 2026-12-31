@@ -1,5 +1,20 @@
 {
- "claimed": {},
+ "claimed": {
+  "article:1268": {
+   "at": "2026-12-31T11:21:31.576Z",
+   "runId": "52955387631-1",
+   "covers": [
+    "article:1268"
+   ],
+   "message": {
+    "title": "CONCOURS D’ACCÈS À LA FORMATION FAF 1",
+    "body": "Nouvelle actualité · LFWTO",
+    "type": "article",
+    "id": "1268",
+    "ttl": 172800000
+   }
+  }
+ },
  "schedules": {},
  "recent": [
   "2026-12-31T11:06:19.799Z"

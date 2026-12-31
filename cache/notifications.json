@@ -1,24 +1,10 @@
 {
- "claimed": {
-  "article:1269": {
-   "at": "2026-12-31T14:46:26.660Z",
-   "runId": "52984382363-1",
-   "covers": [
-    "article:1269"
-   ],
-   "message": {
-    "title": "Désignation des arbitres 2éme journée de la division « Honneur »",
-    "body": "Nouvelle actualité · LFWTO",
-    "type": "article",
-    "id": "1269",
-    "ttl": 172800000
-   }
-  }
- },
+ "claimed": {},
  "schedules": {},
  "recent": [
   "2026-12-31T11:06:19.799Z",
-  "2026-12-31T11:21:33.347Z"
+  "2026-12-31T11:21:33.347Z",
+  "2026-12-31T14:46:28.678Z"
  ],
  "version": 2,
  "sent": {
@@ -133,6 +119,7 @@
   "schedule:6:U9:1": "2026-12-31T08:18:37.525Z",
   "article:1267": "2026-12-31T11:06:19.799Z",
   "article:1268": "2026-12-31T11:21:33.347Z",
-  "schedule:6:U13:8": "2026-12-31T13:03:18.439Z"
+  "schedule:6:U13:8": "2026-12-31T13:03:18.439Z",
+  "article:1269": "2026-12-31T14:46:28.678Z"
  }
 }

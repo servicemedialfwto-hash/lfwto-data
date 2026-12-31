@@ -1,108 +1,1139 @@
 {
- "updatedAt": "2026-12-30T22:30:00Z",
- "season": {"id":6,"label":"2026/2027"},
- "divisions": [
-  {"id":4650,"name":"HONNEUR","category":"Séniors"},
-  {"id":4925,"name":"U20 Groupe 01","category":"U20"},
-  {"id":4926,"name":"U20 Groupe 02","category":"U20"},
-  {"id":4927,"name":"U20 Groupe 03","category":"U20"},
-  {"id":4928,"name":"U20 Groupe 04","category":"U20"},
-  {"id":4914,"name":"U17 Groupe 01","category":"U17"},
-  {"id":4920,"name":"U17 Groupe 02","category":"U17"},
-  {"id":4922,"name":"U17 Groupe 03","category":"U17"},
-  {"id":4923,"name":"U17 Groupe 04","category":"U17"},
-  {"id":4909,"name":"U15 Groupe 01","category":"U15"},
-  {"id":4910,"name":"U15 Groupe 02","category":"U15"},
-  {"id":4911,"name":"U15 Groupe 03","category":"U15"},
-  {"id":4912,"name":"U15 Groupe 04","category":"U15"},
-  {"id":5314,"name":"Groupe 01 -U13","category":"U13"},
-  {"id":5316,"name":"Groupe 02 -U13","category":"U13"},
-  {"id":5317,"name":"Groupe 03 -U13","category":"U13"},
-  {"id":5318,"name":"Groupe 04 -U13","category":"U13"},
-  {"id":5319,"name":"Groupe 05 -U13","category":"U13"},
-  {"id":5962,"name":"Groupe 01 -U11","category":"U11"},
-  {"id":5864,"name":"Groupe 02 -U11","category":"U11"}
- ],
- "clubs": [
-  {"id":674,"name":"JS Kabylie","shortName":"JSK","categories":["U15","U13","U11"],"commune":"tizi-ouzou"},
-  {"id":793,"name":"JS Boukhalfa","shortName":"JSB","categories":["Séniors","U20","U17","U15"],"commune":"tizi-ouzou"},
-  {"id":1149,"name":"RC Betrouna","shortName":"RCB","categories":["Séniors","U20","U17","U15"],"commune":"tizi-ouzou"},
-  {"id":1142,"name":"CS Ihasnaouene","shortName":"CSIH","categories":["Séniors","U20","U17","U15"],"commune":"tizi-ouzou"},
-  {"id":1189,"name":"FC Betrouna","shortName":"FCB","categories":["U20","U17","U15"],"commune":"tizi-ouzou"},
-  {"id":1155,"name":"O Timizart-Loghbar","shortName":"OTL","categories":["U20","U17","U15"],"commune":"tizi-ouzou"},
-  {"id":1200,"name":"US Bouhinoun","shortName":"USB","categories":["U20","U17","U15"],"commune":"tizi-ouzou"},
-  {"id":1141,"name":"US Sidi-Belloua","shortName":"USSB","categories":["U20","U17","U15"],"commune":"tizi-ouzou"},
-  {"id":1980,"name":"ABC Foot","shortName":"ABC Foot","categories":["U13","U11"],"commune":"tizi-ouzou"},
-  {"id":1814,"name":"F Canaris Tizi-Ouzou","shortName":"FCTO","categories":["U13","U11"],"commune":"tizi-ouzou"},
-  {"id":1825,"name":"EF Tasutat Tizi-ouzou","shortName":"EFTTO","categories":["U13"],"commune":"tizi-ouzou"},
-  {"id":1846,"name":"Fennec F Tizi-Ouzou","shortName":"FFTO","categories":["U13"],"commune":"tizi-ouzou"},
-  {"id":3262,"name":"ES Sikh-ou Meddour","shortName":"ESSM","categories":["U13"],"commune":"tizi-ouzou"},
-  {"id":1813,"name":"ADS-Kabylie","shortName":"ADSK","categories":["U13"],"commune":"tizi-ouzou"},
-  {"id":1146,"name":"AC Boudjima","shortName":"ACB","categories":["Séniors","U20","U17","U15","U13"],"commune":"boudjima"},
-  {"id":1150,"name":"AS Ait-Bouaddou","shortName":"ASAB","categories":["Séniors","U20","U17","U15","U13"],"commune":"ait-bouaddou"},
-  {"id":1067,"name":"E Draa-El-Mizan","shortName":"EDEM","categories":["U20","U17","U15"],"commune":"draa-el-mizan"},
-  {"id":1837,"name":"O Draa-El-Mizan","shortName":"ODEM","categories":["U13","U11"],"commune":"draa-el-mizan"},
-  {"id":1818,"name":"ABCF Draa-el-Mizan","shortName":"ABCFootDEM","categories":["U13","U11"],"commune":"draa-el-mizan"},
-  {"id":799,"name":"JSC Ouacif","shortName":"JSCO","categories":["U20","U17","U15","U13"],"commune":"ouacifs"},
-  {"id":4358,"name":"UF Ouacifs","shortName":"UFO","categories":["U13"],"commune":"ouacifs"},
-  {"id":1132,"name":"O Tizi-Rached","shortName":"OTR","categories":["Séniors","U20","U17","U15"],"commune":"tizi-rached"},
-  {"id":1181,"name":"Marena FC","shortName":"MARENA","categories":["U20","U17","U15","U13"],"commune":"tizi-rached"},
-  {"id":817,"name":"USMDBen Khedda","shortName":"USMDBK","categories":["U13"],"commune":"draa-ben-khedda"},
-  {"id":4107,"name":"ES Mouldiouene","shortName":"ESMDBK","categories":["U20","U17","U15","U13"],"commune":"draa-ben-khedda"},
-  {"id":2162,"name":"LS Draa-Ben-Khedda","shortName":"LSDBK","categories":["U20","U17","U15","U13"],"commune":"draa-ben-khedda"},
-  {"id":3334,"name":"AC D-B-Khedda","shortName":"ACDBK","categories":["U13"],"commune":"draa-ben-khedda"},
-  {"id":782,"name":"ES Azeffoun","shortName":"ESA","categories":["Séniors","U20","U17","U15"],"commune":"azeffoun"},
-  {"id":900001,"name":"Association Sportive M’latta","shortName":null,"categories":[],"commune":"azeffoun","official":false},
-  {"id":3347,"name":"ES Tigzirt","shortName":"EST","categories":["U20","U17","U15"],"commune":"tigzirt","toConfirm":["U13"]},
-  {"id":3624,"name":"MC Iflissen","shortName":"MCI","categories":["Séniors","U20","U17","U15","U13"],"commune":"iflissen"},
-  {"id":767,"name":"CA Freha","shortName":"CAF","categories":["Séniors","U20","U17","U15","U13","U11"],"commune":"freha"},
-  {"id":1154,"name":"JS Tala-Tegana","shortName":"JSTT","categories":["Séniors","U20","U17","U15"],"commune":"freha"},
-  {"id":3783,"name":"ES Freha","shortName":"ESF","categories":["U13","U11"],"commune":"freha"},
-  {"id":4355,"name":"TCS Freha","shortName":"TCSF","categories":["U13"],"commune":"freha"},
-  {"id":1156,"name":"O Makouda","shortName":"OM","categories":["U20","U17","U15","U13"],"commune":"makouda"},
-  {"id":2159,"name":"AS Makouda","shortName":"ASM","categories":["U15","U13","U11"],"commune":"makouda","toConfirm":["U20","U17"]},
-  {"id":1822,"name":"JS Attouche","shortName":"JSA","categories":["U20","U17","U15"],"commune":"makouda"},
-  {"id":1095,"name":"US Assi-Youcef","shortName":"USAY","categories":["U20","U17","U15","U13"],"commune":"assi-youcef"},
-  {"id":1840,"name":"JT Ouadhias","shortName":"JTO","categories":["Séniors","U20","U17","U15","U13"],"commune":"ouadhias"},
-  {"id":4377,"name":"ES Agouni Gueghrane","shortName":"ESAG","categories":["U13"],"commune":"ouadhias"},
-  {"id":3897,"name":"AST Boghni","shortName":"ASTB","categories":["U13"],"commune":"boghni"},
-  {"id":3879,"name":"AC Boghni","shortName":"ACB.","categories":["U13"],"commune":"boghni"},
-  {"id":3488,"name":"ES Ath Mendes","shortName":"ESAM","categories":["U11"],"commune":"boghni"},
-  {"id":3877,"name":"ES T-Amrane","shortName":"ESTA","categories":["U13","U11"],"commune":"ain-el-hammam","toConfirm":["U20","U17","U15"]},
-  {"id":2161,"name":"Assirem","shortName":"ASSIREM","categories":["U13","U11"],"commune":"iferhounene"},
-  {"id":3574,"name":"JF Tadmaït","shortName":"JFT","categories":["U20","U17","U15"],"commune":"tadmait"},
-  {"id":1849,"name":"AC Tadmait","shortName":"ACT","categories":["U13"],"commune":"tadmait"},
-  {"id":1084,"name":"JT Tizi-Gheniff","shortName":"JTTG","categories":["U20","U17","U15","U13"],"commune":"tizi-gheniff"},
-  {"id":1152,"name":"O Tizi-Gheniff","shortName":"OTG","categories":["U13"],"commune":"tizi-gheniff","toConfirm":["U11"]},
-  {"id":792,"name":"JS Azazga","shortName":"JSA","categories":["U15","U13","U11"],"commune":"azazga","toConfirm":["U20","U17"]},
-  {"id":1165,"name":"OC Azazga","shortName":"OCA","categories":["U20","U17","U15","U13"],"commune":"azazga"},
-  {"id":1831,"name":"JST Azazga","shortName":"JSTA","categories":["U20","U17","U15","U13","U11"],"commune":"azazga"},
-  {"id":1810,"name":"Azazga SA","shortName":"AZAC","categories":["U13","U11"],"commune":"azazga"},
-  {"id":4281,"name":"Azazga FC","shortName":"AFC","categories":["U13"],"commune":"azazga"},
-  {"id":1378,"name":"USK Ait-Aissa-Mimoun","shortName":"USKAAM","categories":["U20","U17","U15","U13"],"commune":"ait-aissa-mimoun"},
-  {"id":1203,"name":"CRB Mekla","shortName":"CRBM","categories":["Séniors","U20","U17","U15","U13"],"commune":"mekla"},
-  {"id":1167,"name":"US Djemaa-Saharidj","shortName":"USDS","categories":["Séniors","U20","U17","U15","U13"],"commune":"mekla"},
-  {"id":1137,"name":"O Djemaa-Saharidj","shortName":"ODS","categories":["U13","U11"],"commune":"mekla"},
-  {"id":4157,"name":"Elite Mekla","shortName":"EMSCM","categories":["U13"],"commune":"mekla"},
-  {"id":1191,"name":"RS Illoula-Oumalou","shortName":"RSIO","categories":["U20","U17","U15","U13"],"commune":"illoula-oumalou"},
-  {"id":1820,"name":"AS Ath-Douala","shortName":"ASAD","categories":["U13","U11"],"commune":"beni-douala","toConfirm":["U20","U17","U15"]},
-  {"id":2912,"name":"ES Beni-Douala","shortName":"ESB","categories":["U15","U13","U11"],"commune":"beni-douala","toConfirm":["U20","U17"]},
-  {"id":1083,"name":"KC T-Azouz","shortName":"KCT","categories":["U20","U17","U15"],"commune":"ait-mahmoud"},
-  {"id":1072,"name":"EN YIRATEN","shortName":"ENY","categories":["U13"],"commune":"larbaa-nath-iraten"},
-  {"id":3280,"name":"JS Larbaa","shortName":"JSL","categories":["U13"],"commune":"larbaa-nath-iraten"},
-  {"id":3243,"name":"JS A-Aggouacha","shortName":"JSAA","categories":["U13"],"commune":"ait-aggouacha"},
-  {"id":3790,"name":"JS Sidi-Naamane","shortName":"JSSN","categories":["U20","U17","U15"],"commune":"sidi-naamane"},
-  {"id":1824,"name":"AS Draa-Khelifa","shortName":"ASDK","categories":["U13"],"commune":"sidi-naamane"},
-  {"id":1839,"name":"AZS Ain-Zaouia","shortName":"AZSA","categories":["U13"],"commune":"ain-zaouia"},
-  {"id":1823,"name":"US Kalous-Melaial","shortName":"USKM","categories":["U13"],"commune":"frikat"},
-  {"id":3489,"name":"ISEGMI Tamda","shortName":"ISEGMI","categories":["U13"],"commune":"ouaguenoun"},
-  {"id":765,"name":"ASC Ouaguenoun","shortName":"ASCO","categories":["U13"],"commune":"ouaguenoun"},
-  {"id":3417,"name":"ES Ait Abdelmoumene","shortName":"ESAA","categories":["U13","U11"],"commune":"tizi-ntlata"},
-  {"id":1201,"name":"US Timizart","shortName":"USTim","categories":["U13","U11"],"commune":"timizart"},
-  {"id":3503,"name":"EST Assirem","shortName":"ESTA","categories":["U20","U17","U15"],"commune":"tirmitine"},
-  {"id":4390,"name":"US Ibouyesfen","shortName":"USIB","categories":["U11"],"commune":"bouzeguene"},
-  {"id":3770,"name":"ES Ath Aissi","shortName":"ESAA","categories":["U13"],"commune":"beni-aissi"},
-  {"id":3689,"name":"AC Ait-Yahia-Moussa","shortName":"ACAYM","categories":["U20","U17","U15","U13","U11"],"commune":"ait-yahia-moussa"},
-  {"id":4425,"name":"OS Ait-Yahia-Moussa","shortName":"OSAYM","categories":["U13"],"commune":"ait-yahia-moussa","toConfirm":["U11"]}
- ]
+    "updatedAt": "2026-12-31T08:01:55.710230Z",
+    "season": {
+        "id": 6,
+        "label": "2026/2027"
+    },
+    "divisions": [
+        {
+            "id": 4650,
+            "name": "HONNEUR",
+            "category": "Séniors"
+        },
+        {
+            "id": 4925,
+            "name": "U20 Groupe 01",
+            "category": "U20"
+        },
+        {
+            "id": 4926,
+            "name": "U20 Groupe 02",
+            "category": "U20"
+        },
+        {
+            "id": 4927,
+            "name": "U20 Groupe 03",
+            "category": "U20"
+        },
+        {
+            "id": 4928,
+            "name": "U20 Groupe 04",
+            "category": "U20"
+        },
+        {
+            "id": 4914,
+            "name": "U17 Groupe 01",
+            "category": "U17"
+        },
+        {
+            "id": 4920,
+            "name": "U17 Groupe 02",
+            "category": "U17"
+        },
+        {
+            "id": 4922,
+            "name": "U17 Groupe 03",
+            "category": "U17"
+        },
+        {
+            "id": 4923,
+            "name": "U17 Groupe 04",
+            "category": "U17"
+        },
+        {
+            "id": 4909,
+            "name": "U15 Groupe 01",
+            "category": "U15"
+        },
+        {
+            "id": 4910,
+            "name": "U15 Groupe 02",
+            "category": "U15"
+        },
+        {
+            "id": 4911,
+            "name": "U15 Groupe 03",
+            "category": "U15"
+        },
+        {
+            "id": 4912,
+            "name": "U15 Groupe 04",
+            "category": "U15"
+        },
+        {
+            "id": 5314,
+            "name": "Groupe 01 -U13",
+            "category": "U13"
+        },
+        {
+            "id": 5316,
+            "name": "Groupe 02 -U13",
+            "category": "U13"
+        },
+        {
+            "id": 5317,
+            "name": "Groupe 03 -U13",
+            "category": "U13"
+        },
+        {
+            "id": 5318,
+            "name": "Groupe 04 -U13",
+            "category": "U13"
+        },
+        {
+            "id": 5319,
+            "name": "Groupe 05 -U13",
+            "category": "U13"
+        },
+        {
+            "id": 5962,
+            "name": "Groupe 01 -U11",
+            "category": "U11"
+        },
+        {
+            "id": 5864,
+            "name": "Groupe 02 -U11",
+            "category": "U11"
+        }
+    ],
+    "clubs": [
+        {
+            "id": 674,
+            "name": "JS Kabylie",
+            "shortName": "JSK",
+            "categories": [
+                "U15",
+                "U13",
+                "U11"
+            ],
+            "commune": "tizi-ouzou",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 793,
+            "name": "JS Boukhalfa",
+            "shortName": "JSB",
+            "categories": [
+                "Séniors",
+                "U20",
+                "U17",
+                "U15"
+            ],
+            "commune": "tizi-ouzou",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1149,
+            "name": "RC Betrouna",
+            "shortName": "RCB",
+            "categories": [
+                "Séniors",
+                "U20",
+                "U17",
+                "U15"
+            ],
+            "commune": "tizi-ouzou",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1142,
+            "name": "CS Ihasnaouene",
+            "shortName": "CSIH",
+            "categories": [
+                "Séniors",
+                "U20",
+                "U17",
+                "U15"
+            ],
+            "commune": "tizi-ouzou",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1189,
+            "name": "FC Betrouna",
+            "shortName": "FCB",
+            "categories": [
+                "U20",
+                "U17",
+                "U15"
+            ],
+            "commune": "tizi-ouzou",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1155,
+            "name": "O Timizart-Loghbar",
+            "shortName": "OTL",
+            "categories": [
+                "U20",
+                "U17",
+                "U15"
+            ],
+            "commune": "tizi-ouzou",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1200,
+            "name": "US Bouhinoun",
+            "shortName": "USB",
+            "categories": [
+                "U20",
+                "U17",
+                "U15"
+            ],
+            "commune": "tizi-ouzou",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1141,
+            "name": "US Sidi-Belloua",
+            "shortName": "USSB",
+            "categories": [
+                "U20",
+                "U17",
+                "U15"
+            ],
+            "commune": "tizi-ouzou",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1980,
+            "name": "ABC Foot",
+            "shortName": "ABC Foot",
+            "categories": [
+                "U13",
+                "U11"
+            ],
+            "commune": "tizi-ouzou",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1814,
+            "name": "F Canaris Tizi-Ouzou",
+            "shortName": "FCTO",
+            "categories": [
+                "U13",
+                "U11"
+            ],
+            "commune": "tizi-ouzou",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1825,
+            "name": "EF Tasutat Tizi-ouzou",
+            "shortName": "EFTTO",
+            "categories": [
+                "U13"
+            ],
+            "commune": "tizi-ouzou",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1846,
+            "name": "Fennec F Tizi-Ouzou",
+            "shortName": "FFTO",
+            "categories": [
+                "U13"
+            ],
+            "commune": "tizi-ouzou",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 3262,
+            "name": "ES Sikh-ou Meddour",
+            "shortName": "ESSM",
+            "categories": [
+                "U13"
+            ],
+            "commune": "tizi-ouzou",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1813,
+            "name": "ADS-Kabylie",
+            "shortName": "ADSK",
+            "categories": [
+                "U13"
+            ],
+            "commune": "tizi-ouzou",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1146,
+            "name": "AC Boudjima",
+            "shortName": "ACB",
+            "categories": [
+                "Séniors",
+                "U20",
+                "U17",
+                "U15",
+                "U13"
+            ],
+            "commune": "boudjima",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1150,
+            "name": "AS Ait-Bouaddou",
+            "shortName": "ASAB",
+            "categories": [
+                "Séniors",
+                "U20",
+                "U17",
+                "U15",
+                "U13"
+            ],
+            "commune": "ait-bouaddou",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1067,
+            "name": "E Draa-El-Mizan",
+            "shortName": "EDEM",
+            "categories": [
+                "U20",
+                "U17",
+                "U15"
+            ],
+            "commune": "draa-el-mizan",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1837,
+            "name": "O Draa-El-Mizan",
+            "shortName": "ODEM",
+            "categories": [
+                "U13",
+                "U11"
+            ],
+            "commune": "draa-el-mizan",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1818,
+            "name": "ABCF Draa-el-Mizan",
+            "shortName": "ABCFootDEM",
+            "categories": [
+                "U13",
+                "U11"
+            ],
+            "commune": "draa-el-mizan",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 799,
+            "name": "JSC Ouacif",
+            "shortName": "JSCO",
+            "categories": [
+                "U20",
+                "U17",
+                "U15",
+                "U13"
+            ],
+            "commune": "ouacifs",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 4358,
+            "name": "UF Ouacifs",
+            "shortName": "UFO",
+            "categories": [
+                "U13"
+            ],
+            "commune": "ouacifs",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1132,
+            "name": "O Tizi-Rached",
+            "shortName": "OTR",
+            "categories": [
+                "Séniors",
+                "U20",
+                "U17",
+                "U15"
+            ],
+            "commune": "tizi-rached",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1181,
+            "name": "Marena FC",
+            "shortName": "MARENA",
+            "categories": [
+                "U20",
+                "U17",
+                "U15",
+                "U13"
+            ],
+            "commune": "tizi-rached",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 817,
+            "name": "USMDBen Khedda",
+            "shortName": "USMDBK",
+            "categories": [
+                "U13"
+            ],
+            "commune": "draa-ben-khedda",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 4107,
+            "name": "ES Mouldiouene",
+            "shortName": "ESMDBK",
+            "categories": [
+                "U20",
+                "U17",
+                "U15",
+                "U13"
+            ],
+            "commune": "draa-ben-khedda",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 2162,
+            "name": "LS Draa-Ben-Khedda",
+            "shortName": "LSDBK",
+            "categories": [
+                "U20",
+                "U17",
+                "U15",
+                "U13"
+            ],
+            "commune": "draa-ben-khedda",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 3334,
+            "name": "AC D-B-Khedda",
+            "shortName": "ACDBK",
+            "categories": [
+                "U13"
+            ],
+            "commune": "draa-ben-khedda",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 782,
+            "name": "ES Azeffoun",
+            "shortName": "ESA",
+            "categories": [
+                "Séniors",
+                "U20",
+                "U17",
+                "U15"
+            ],
+            "commune": "azeffoun",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 900001,
+            "name": "Association Sportive M’latta",
+            "shortName": null,
+            "categories": [],
+            "commune": "azeffoun",
+            "toConfirm": [],
+            "official": false
+        },
+        {
+            "id": 3347,
+            "name": "ES Tigzirt",
+            "shortName": "EST",
+            "categories": [
+                "U20",
+                "U17",
+                "U15"
+            ],
+            "commune": "tigzirt",
+            "toConfirm": [
+                "U13"
+            ],
+            "official": true
+        },
+        {
+            "id": 3624,
+            "name": "MC Iflissen",
+            "shortName": "MCI",
+            "categories": [
+                "Séniors",
+                "U20",
+                "U17",
+                "U15",
+                "U13"
+            ],
+            "commune": "iflissen",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 767,
+            "name": "CA Freha",
+            "shortName": "CAF",
+            "categories": [
+                "Séniors",
+                "U20",
+                "U17",
+                "U15",
+                "U13",
+                "U11"
+            ],
+            "commune": "freha",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1154,
+            "name": "JS Tala-Tegana",
+            "shortName": "JSTT",
+            "categories": [
+                "Séniors",
+                "U20",
+                "U17",
+                "U15"
+            ],
+            "commune": "freha",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 3783,
+            "name": "ES Freha",
+            "shortName": "ESF",
+            "categories": [
+                "U13",
+                "U11"
+            ],
+            "commune": "freha",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 4355,
+            "name": "TCS Freha",
+            "shortName": "TCSF",
+            "categories": [
+                "U13"
+            ],
+            "commune": "freha",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1156,
+            "name": "O Makouda",
+            "shortName": "OM",
+            "categories": [
+                "U20",
+                "U17",
+                "U15",
+                "U13"
+            ],
+            "commune": "makouda",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 2159,
+            "name": "AS Makouda",
+            "shortName": "ASM",
+            "categories": [
+                "U15",
+                "U13",
+                "U11"
+            ],
+            "commune": "makouda",
+            "toConfirm": [
+                "U20",
+                "U17"
+            ],
+            "official": true
+        },
+        {
+            "id": 1822,
+            "name": "JS Attouche",
+            "shortName": "JSA",
+            "categories": [
+                "U20",
+                "U17",
+                "U15"
+            ],
+            "commune": "makouda",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1095,
+            "name": "US Assi-Youcef",
+            "shortName": "USAY",
+            "categories": [
+                "U20",
+                "U17",
+                "U15",
+                "U13"
+            ],
+            "commune": "assi-youcef",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1840,
+            "name": "JT Ouadhias",
+            "shortName": "JTO",
+            "categories": [
+                "Séniors",
+                "U20",
+                "U17",
+                "U15",
+                "U13"
+            ],
+            "commune": "ouadhias",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 4377,
+            "name": "ES Agouni Gueghrane",
+            "shortName": "ESAG",
+            "categories": [
+                "U13"
+            ],
+            "commune": "agouni-gueghrane",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 3897,
+            "name": "AST Boghni",
+            "shortName": "ASTB",
+            "categories": [
+                "U13"
+            ],
+            "commune": "boghni",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 3879,
+            "name": "AC Boghni",
+            "shortName": "ACB.",
+            "categories": [
+                "U13"
+            ],
+            "commune": "boghni",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 3488,
+            "name": "ES Ath Mendes",
+            "shortName": "ESAM",
+            "categories": [
+                "U11"
+            ],
+            "commune": "boghni",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 3877,
+            "name": "ES T-Amrane",
+            "shortName": "ESTA",
+            "categories": [
+                "U13",
+                "U11"
+            ],
+            "commune": "ain-el-hammam",
+            "toConfirm": [
+                "U20",
+                "U17",
+                "U15"
+            ],
+            "official": true
+        },
+        {
+            "id": 2161,
+            "name": "Assirem",
+            "shortName": "ASSIREM",
+            "categories": [
+                "U13",
+                "U11"
+            ],
+            "commune": "iferhounene",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 3574,
+            "name": "JF Tadmaït",
+            "shortName": "JFT",
+            "categories": [
+                "U20",
+                "U17",
+                "U15"
+            ],
+            "commune": "tadmait",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1849,
+            "name": "AC Tadmait",
+            "shortName": "ACT",
+            "categories": [
+                "U13"
+            ],
+            "commune": "tadmait",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1084,
+            "name": "JT Tizi-Gheniff",
+            "shortName": "JTTG",
+            "categories": [
+                "U20",
+                "U17",
+                "U15",
+                "U13"
+            ],
+            "commune": "tizi-gheniff",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1152,
+            "name": "O Tizi-Gheniff",
+            "shortName": "OTG",
+            "categories": [
+                "U13"
+            ],
+            "commune": "tizi-gheniff",
+            "toConfirm": [
+                "U11"
+            ],
+            "official": true
+        },
+        {
+            "id": 792,
+            "name": "JS Azazga",
+            "shortName": "JSA",
+            "categories": [
+                "U15",
+                "U13",
+                "U11"
+            ],
+            "commune": "azazga",
+            "toConfirm": [
+                "U20",
+                "U17"
+            ],
+            "official": true
+        },
+        {
+            "id": 1165,
+            "name": "OC Azazga",
+            "shortName": "OCA",
+            "categories": [
+                "U20",
+                "U17",
+                "U15",
+                "U13"
+            ],
+            "commune": "azazga",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1831,
+            "name": "JST Azazga",
+            "shortName": "JSTA",
+            "categories": [
+                "U20",
+                "U17",
+                "U15",
+                "U13",
+                "U11"
+            ],
+            "commune": "azazga",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1810,
+            "name": "Azazga SA",
+            "shortName": "AZAC",
+            "categories": [
+                "U13",
+                "U11"
+            ],
+            "commune": "azazga",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 4281,
+            "name": "Azazga FC",
+            "shortName": "AFC",
+            "categories": [
+                "U13"
+            ],
+            "commune": "azazga",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1378,
+            "name": "USK Ait-Aissa-Mimoun",
+            "shortName": "USKAAM",
+            "categories": [
+                "U20",
+                "U17",
+                "U15",
+                "U13"
+            ],
+            "commune": "ait-aissa-mimoun",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1203,
+            "name": "CRB Mekla",
+            "shortName": "CRBM",
+            "categories": [
+                "Séniors",
+                "U20",
+                "U17",
+                "U15",
+                "U13"
+            ],
+            "commune": "mekla",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1167,
+            "name": "US Djemaa-Saharidj",
+            "shortName": "USDS",
+            "categories": [
+                "Séniors",
+                "U20",
+                "U17",
+                "U15",
+                "U13"
+            ],
+            "commune": "mekla",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1137,
+            "name": "O Djemaa-Saharidj",
+            "shortName": "ODS",
+            "categories": [
+                "U13",
+                "U11"
+            ],
+            "commune": "mekla",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 4157,
+            "name": "Elite Mekla",
+            "shortName": "EMSCM",
+            "categories": [
+                "U13"
+            ],
+            "commune": "mekla",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1191,
+            "name": "RS Illoula-Oumalou",
+            "shortName": "RSIO",
+            "categories": [
+                "U20",
+                "U17",
+                "U15",
+                "U13"
+            ],
+            "commune": "illoula-oumalou",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1820,
+            "name": "AS Ath-Douala",
+            "shortName": "ASAD",
+            "categories": [
+                "U13",
+                "U11"
+            ],
+            "commune": "beni-douala",
+            "toConfirm": [
+                "U20",
+                "U17",
+                "U15"
+            ],
+            "official": true
+        },
+        {
+            "id": 2912,
+            "name": "ES Beni-Douala",
+            "shortName": "ESB",
+            "categories": [
+                "U15",
+                "U13",
+                "U11"
+            ],
+            "commune": "beni-douala",
+            "toConfirm": [
+                "U20",
+                "U17"
+            ],
+            "official": true
+        },
+        {
+            "id": 1083,
+            "name": "KC T-Azouz",
+            "shortName": "KCT",
+            "categories": [
+                "U20",
+                "U17",
+                "U15"
+            ],
+            "commune": "ait-mahmoud",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1072,
+            "name": "EN YIRATEN",
+            "shortName": "ENY",
+            "categories": [
+                "U13"
+            ],
+            "commune": "larbaa-nath-iraten",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 3280,
+            "name": "JS Larbaa",
+            "shortName": "JSL",
+            "categories": [
+                "U13"
+            ],
+            "commune": "larbaa-nath-iraten",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 3243,
+            "name": "JS A-Aggouacha",
+            "shortName": "JSAA",
+            "categories": [
+                "U13"
+            ],
+            "commune": "ait-aggouacha",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 3790,
+            "name": "JS Sidi-Naamane",
+            "shortName": "JSSN",
+            "categories": [
+                "U20",
+                "U17",
+                "U15"
+            ],
+            "commune": "sidi-naamane",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1824,
+            "name": "AS Draa-Khelifa",
+            "shortName": "ASDK",
+            "categories": [
+                "U13"
+            ],
+            "commune": "sidi-naamane",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1839,
+            "name": "AZS Ain-Zaouia",
+            "shortName": "AZSA",
+            "categories": [
+                "U13"
+            ],
+            "commune": "ain-zaouia",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1823,
+            "name": "US Kalous-Melaial",
+            "shortName": "USKM",
+            "categories": [
+                "U13"
+            ],
+            "commune": "frikat",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 3489,
+            "name": "ISEGMI Tamda",
+            "shortName": "ISEGMI",
+            "categories": [
+                "U13"
+            ],
+            "commune": "ouaguenoun",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 765,
+            "name": "ASC Ouaguenoun",
+            "shortName": "ASCO",
+            "categories": [
+                "U13"
+            ],
+            "commune": "ouaguenoun",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 3417,
+            "name": "ES Ait Abdelmoumene",
+            "shortName": "ESAA",
+            "categories": [
+                "U13",
+                "U11"
+            ],
+            "commune": "tizi-ntlata",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 1201,
+            "name": "US Timizart",
+            "shortName": "USTim",
+            "categories": [
+                "U13",
+                "U11"
+            ],
+            "commune": "timizart",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 3503,
+            "name": "EST Assirem",
+            "shortName": "ESTA",
+            "categories": [
+                "U20",
+                "U17",
+                "U15"
+            ],
+            "commune": "tirmitine",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 4390,
+            "name": "US Ibouyesfen",
+            "shortName": "USIB",
+            "categories": [
+                "U11"
+            ],
+            "commune": "bouzeguene",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 3770,
+            "name": "ES Ath Aissi",
+            "shortName": "ESAA",
+            "categories": [
+                "U13"
+            ],
+            "commune": "beni-aissi",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 3689,
+            "name": "AC Ait-Yahia-Moussa",
+            "shortName": "ACAYM",
+            "categories": [
+                "U20",
+                "U17",
+                "U15",
+                "U13",
+                "U11"
+            ],
+            "commune": "ait-yahia-moussa",
+            "toConfirm": [],
+            "official": true
+        },
+        {
+            "id": 4425,
+            "name": "OS Ait-Yahia-Moussa",
+            "shortName": "OSAYM",
+            "categories": [
+                "U13"
+            ],
+            "commune": "ait-yahia-moussa",
+            "toConfirm": [
+                "U11"
+            ],
+            "official": true
+        }
+    ]
 }

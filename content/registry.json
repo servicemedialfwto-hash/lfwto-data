@@ -1,5 +1,5 @@
 {
-    "updatedAt": "2026-12-31T08:01:55.710230Z",
+    "updatedAt": "2026-12-31T08:18:07.908489Z",
     "season": {
         "id": 6,
         "label": "2026/2027"
@@ -104,6 +104,11 @@
             "id": 5864,
             "name": "Groupe 02 -U11",
             "category": "U11"
+        },
+        {
+            "id": 6024,
+            "name": "Ecoles U9",
+            "category": "U9"
         }
     ],
     "clubs": [
@@ -114,7 +119,8 @@
             "categories": [
                 "U15",
                 "U13",
-                "U11"
+                "U11",
+                "U9"
             ],
             "commune": "tizi-ouzou",
             "toConfirm": [],
@@ -220,7 +226,8 @@
             "shortName": "ABC Foot",
             "categories": [
                 "U13",
-                "U11"
+                "U11",
+                "U9"
             ],
             "commune": "tizi-ouzou",
             "toConfirm": [],
@@ -232,7 +239,8 @@
             "shortName": "FCTO",
             "categories": [
                 "U13",
-                "U11"
+                "U11",
+                "U9"
             ],
             "commune": "tizi-ouzou",
             "toConfirm": [],
@@ -254,7 +262,8 @@
             "name": "Fennec F Tizi-Ouzou",
             "shortName": "FFTO",
             "categories": [
-                "U13"
+                "U13",
+                "U9"
             ],
             "commune": "tizi-ouzou",
             "toConfirm": [],
@@ -331,7 +340,8 @@
             "shortName": "ODEM",
             "categories": [
                 "U13",
-                "U11"
+                "U11",
+                "U9"
             ],
             "commune": "draa-el-mizan",
             "toConfirm": [],
@@ -343,7 +353,8 @@
             "shortName": "ABCFootDEM",
             "categories": [
                 "U13",
-                "U11"
+                "U11",
+                "U9"
             ],
             "commune": "draa-el-mizan",
             "toConfirm": [],
@@ -515,7 +526,8 @@
                 "U17",
                 "U15",
                 "U13",
-                "U11"
+                "U11",
+                "U9"
             ],
             "commune": "freha",
             "toConfirm": [],
@@ -541,7 +553,8 @@
             "shortName": "ESF",
             "categories": [
                 "U13",
-                "U11"
+                "U11",
+                "U9"
             ],
             "commune": "freha",
             "toConfirm": [],
@@ -680,7 +693,8 @@
             "shortName": "ESTA",
             "categories": [
                 "U13",
-                "U11"
+                "U11",
+                "U9"
             ],
             "commune": "ain-el-hammam",
             "toConfirm": [
@@ -696,7 +710,8 @@
             "shortName": "ASSIREM",
             "categories": [
                 "U13",
-                "U11"
+                "U11",
+                "U9"
             ],
             "commune": "iferhounene",
             "toConfirm": [],
@@ -804,7 +819,8 @@
             "shortName": "AZAC",
             "categories": [
                 "U13",
-                "U11"
+                "U11",
+                "U9"
             ],
             "commune": "azazga",
             "toConfirm": [],
@@ -925,7 +941,8 @@
             "categories": [
                 "U15",
                 "U13",
-                "U11"
+                "U11",
+                "U9"
             ],
             "commune": "beni-douala",
             "toConfirm": [
@@ -1066,7 +1083,8 @@
             "shortName": "USTim",
             "categories": [
                 "U13",
-                "U11"
+                "U11",
+                "U9"
             ],
             "commune": "timizart",
             "toConfirm": [],
@@ -1090,7 +1108,8 @@
             "name": "US Ibouyesfen",
             "shortName": "USIB",
             "categories": [
-                "U11"
+                "U11",
+                "U9"
             ],
             "commune": "bouzeguene",
             "toConfirm": [],

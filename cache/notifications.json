@@ -1,5 +1,20 @@
 {
- "claimed": {},
+ "claimed": {
+  "article:1267": {
+   "at": "2026-12-31T11:06:18.254Z",
+   "runId": "52953281486-1",
+   "covers": [
+    "article:1267"
+   ],
+   "message": {
+    "title": "Programmation –1ère Journée U9",
+    "body": "Nouvelle actualité · LFWTO",
+    "type": "article",
+    "id": "1267",
+    "ttl": 172800000
+   }
+  }
+ },
  "schedules": {},
  "recent": [],
  "version": 2,

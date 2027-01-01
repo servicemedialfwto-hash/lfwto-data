@@ -1,26 +1,12 @@
 {
- "claimed": {
-  "live:E9xHGkGBJG8": {
-   "at": "2027-01-01T11:02:25.335Z",
-   "runId": "53129051594-1",
-   "covers": [
-    "live:E9xHGkGBJG8"
-   ],
-   "message": {
-    "title": "🔴 LFWTO est en direct",
-    "body": "⚽ MATCH DU JOUR | JEUNES U17 : JTTG vs USAY – Tizi Gheniff (01/01/2027) | LFWTO-WEB-TV ⚽",
-    "type": "live",
-    "id": "E9xHGkGBJG8",
-    "ttl": 7200000
-   }
-  }
- },
+ "claimed": {},
  "schedules": {},
  "recent": [
   "2026-12-31T11:06:19.799Z",
   "2026-12-31T11:21:33.347Z",
   "2026-12-31T14:46:28.678Z",
-  "2027-01-01T09:03:28.405Z"
+  "2027-01-01T09:03:28.405Z",
+  "2027-01-01T11:02:27.091Z"
  ],
  "version": 2,
  "sent": {
@@ -137,6 +123,7 @@
   "article:1268": "2026-12-31T11:21:33.347Z",
   "schedule:6:U13:8": "2026-12-31T13:03:18.439Z",
   "article:1269": "2026-12-31T14:46:28.678Z",
-  "article:1270": "2027-01-01T09:03:28.405Z"
+  "article:1270": "2027-01-01T09:03:28.405Z",
+  "live:E9xHGkGBJG8": "2027-01-01T11:02:27.091Z"
  }
 }

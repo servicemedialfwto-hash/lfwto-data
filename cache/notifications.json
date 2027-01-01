@@ -1,5 +1,20 @@
 {
- "claimed": {},
+ "claimed": {
+  "article:1270": {
+   "at": "2027-01-01T09:03:26.909Z",
+   "runId": "53116461598-1",
+   "covers": [
+    "article:1270"
+   ],
+   "message": {
+    "title": "الفترة الثانية لتسجيل الاعبين",
+    "body": "Nouvelle actualité · LFWTO",
+    "type": "article",
+    "id": "1270",
+    "ttl": 172800000
+   }
+  }
+ },
  "schedules": {},
  "recent": [
   "2026-12-31T11:06:19.799Z",

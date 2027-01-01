@@ -1,5 +1,5 @@
 {
-    "updatedAt": "2026-12-31T09:25:59.794Z",
+    "updatedAt": "2027-01-01T17:46:48.431461Z",
     "published": true,
     "matches": [
         {
@@ -12,20 +12,6 @@
             "category": "U17 · Groupe 4",
             "date": "2027-01-01",
             "time": "12:00",
-            "stadium": "Tizi-Gheniff",
-            "youtube": null,
-            "broadcast": null
-        },
-        {
-            "id": "match-277465",
-            "matchId": 277465,
-            "home": "JT Tizi-Gheniff",
-            "away": "US Assi-Youcef",
-            "homeLogo": "https://servicemedialfwto-hash.github.io/lfwto-data/data/img/52a764efc2f6bf9d-160.webp",
-            "awayLogo": "https://servicemedialfwto-hash.github.io/lfwto-data/data/img/09ab4ef4b573343c-160.webp",
-            "category": "U15 · Groupe 4",
-            "date": "2027-01-01",
-            "time": "14:30",
             "stadium": "Tizi-Gheniff",
             "youtube": null,
             "broadcast": null

@@ -1,5 +1,20 @@
 {
- "claimed": {},
+ "claimed": {
+  "live:r1lNQLPsnP8": {
+   "at": "2027-01-02T14:22:06.965Z",
+   "runId": "53309745011-1",
+   "covers": [
+    "live:r1lNQLPsnP8"
+   ],
+   "message": {
+    "title": "🔴 LFWTO est en direct",
+    "body": "⚽ MATCH DU JOUR | JEUNES U15 : JSA vs RSIO – Azazga (02/01/2027) | LFWTO-WEB-TV ⚽",
+    "type": "live",
+    "id": "r1lNQLPsnP8",
+    "ttl": 7200000
+   }
+  }
+ },
  "schedules": {},
  "recent": [],
  "version": 2,
